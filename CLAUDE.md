@@ -11,6 +11,10 @@ Interface em português (pt-BR).
 - Configurações guardadas na tabela `notas` com títulos especiais, por exemplo `__meta_mes_AAAA-MM__`, `__meta_sdr_<chave>__`, `__onb_inicio__`, `__onbhide_<id>__`.
 - Para criar um sistema separado, com dados próprios: crie um projeto Supabase novo, recrie as tabelas acima e troque `SB_URL` e `SB_KEY` no `index.html`.
 
+## Busca nas abas
+- Agenda, Bloco de notas, Clientes pagos, Links de pagamento, Follow-up e Onboarding têm uma barra de pesquisa fixa no HTML da aba (`busca-<aba>`). O texto fica em `buscaTab[aba]` e cada render filtra com `buscaBate(q, ...campos)` (ignora acentos; telefone compara só dígitos). O Funil SDR tem a busca própria (`funilBusca`).
+- Com busca ativa, a Agenda e Clientes pagos procuram em todas as datas/meses, não só no período em tela.
+
 ## Links de pagamento
 - Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem e copiam; só o `ADMIN` cadastra, edita e exclui.
 - Cada link é uma linha da tabela `notas` com `titulo='__linkpag__'` e `texto` em JSON `{nome,url}` (id `linkpag_<timestamp>`). `loadAll()` separa essas linhas em `linksPagamento` e as tira do Bloco de notas.

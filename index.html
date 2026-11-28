@@ -111,6 +111,11 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 .chip-ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
 .chip-fut{background:#1a1a2e;color:#818cf8;border:1px solid #2e2e5e}
 .chip-late{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.busca-tab{position:relative;max-width:360px;margin-bottom:12px}
+.busca-tab input{width:100%;padding:8px 30px 8px 32px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;outline:none;font-family:inherit}
+.busca-tab input:focus{border-color:var(--green-border)}
+.busca-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text3);pointer-events:none}
+.busca-x{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text3);cursor:pointer;padding:2px 4px}
 .empty-day{text-align:center;padding:2rem 1rem;color:var(--text3);font-size:13px;border:1px dashed var(--border2);border-radius:10px}
 /* KANBAN / PIPELINE */
 .kanban-board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
@@ -436,6 +441,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
   <div class="week-grid" id="week-grid"></div>
   <div id="form-area"></div>
   <div id="detail-area"></div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-agenda" type="text" autocomplete="off" oninput="setBuscaTab('agenda',this.value)" placeholder="Pesquisar por nome ou telefone..."><span class="busca-x" onclick="limparBuscaTab('agenda')" title="Limpar">✕</span></div>
   <div id="list-area"></div>
 </div>
 
@@ -465,6 +471,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       </div>
     </div>
   </div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-notas" type="text" autocomplete="off" oninput="setBuscaTab('notas',this.value)" placeholder="Pesquisar nas anotações..."><span class="busca-x" onclick="limparBuscaTab('notas')" title="Limpar">✕</span></div>
   <div class="plano-filter">
     <button class="pf-btn active" onclick="setNotaFiltro('todas',this)">Todas</button>
     <button class="pf-btn" onclick="setNotaFiltro('pendentes',this)">Pendentes</button>
@@ -533,6 +540,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       </div>
     </div>
   </div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-pagos" type="text" autocomplete="off" oninput="setBuscaTab('pagos',this.value)" placeholder="Pesquisar por nome ou telefone..."><span class="busca-x" onclick="limparBuscaTab('pagos')" title="Limpar">✕</span></div>
   <div class="plano-filter">
     <button class="pf-btn active" onclick="setPagoFiltro('todos',this)">Todos</button>
     <button class="pf-btn" onclick="setPagoFiltro('MANUTENCAO_LOJA',this)" style="color:#34d399;border-color:#0f3a2a">MANUTENÇÃO SEMANAL</button>
@@ -621,6 +629,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 <!-- LINKS DE PAGAMENTO -->
 <div id="tab-links" class="tab-pane">
   <div class="fluxo-top"><span class="fluxo-title">🔗 Links de pagamento</span></div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-links" type="text" autocomplete="off" oninput="setBuscaTab('links',this.value)" placeholder="Pesquisar link pelo nome..."><span class="busca-x" onclick="limparBuscaTab('links')" title="Limpar">✕</span></div>
   <div id="pg-links"></div>
 </div>
 
@@ -647,6 +656,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 <!-- FOLLOW-UP -->
 <div id="tab-followups" class="tab-pane">
   <div class="fluxo-top"><span class="fluxo-title">🔔 Lembretes de follow-up</span></div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-followups" type="text" autocomplete="off" oninput="setBuscaTab('followups',this.value)" placeholder="Pesquisar por nome ou telefone..."><span class="busca-x" onclick="limparBuscaTab('followups')" title="Limpar">✕</span></div>
   <div id="pg-followups"></div>
 </div>
 
@@ -660,6 +670,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       <span id="onb-f-concluidos" onclick="filtrarOnboarding('concluidos')" style="font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border);color:var(--text2);cursor:pointer">Concluídos</span>
     </div>
   </div>
+  <div class="busca-tab"><span class="busca-ico">🔍</span><input id="busca-onboarding" type="text" autocomplete="off" oninput="setBuscaTab('onboarding',this.value)" placeholder="Pesquisar por nome ou telefone..."><span class="busca-x" onclick="limparBuscaTab('onboarding')" title="Limpar">✕</span></div>
   <div id="pg-onboarding"></div>
 </div>
 
@@ -2613,6 +2624,14 @@ function toggleFiltroFollowup(){
 }
 function renderList(){
   const hoje=todayStr();
+  // busca ativa: mostra todas as calls que batem (qualquer data/status), mais recentes primeiro
+  if(buscaTab.agenda.trim()){
+    const achadas=calls.filter(i=>buscaBate(buscaTab.agenda,i.nome,i.fone,i.obs,i.obsFech)).sort((a,b)=>a.data+a.hora>b.data+b.hora?-1:1);
+    let htmlB=buscaVazioHtml(buscaTab.agenda);
+    if(achadas.length){htmlB=`<div class="list-section"><div class="list-section-title">Resultado da busca (${achadas.length})</div>`;achadas.forEach(i=>htmlB+=listItem(i));htmlB+=`</div>`;}
+    document.getElementById('list-area').innerHTML=htmlB;
+    return;
+  }
   // se filtro follow-up ativo, mostra calls com statusFech=nao_fechou ou nao_compareceu
   if(filtroFollowup){
     const followups=calls.filter(i=>i.statusFech==='nao_fechou'||i.statusFech==='nao_compareceu').sort((a,b)=>a.data+a.hora>b.data+b.hora?-1:1);
@@ -2773,7 +2792,7 @@ function renderNotas(){
     <div class="fstat"><div class="fstat-n">${total}</div><div class="fstat-l">total</div></div>
     <div class="fstat"><div class="fstat-n">${pendentes}</div><div class="fstat-l">pendentes</div></div>
     <div class="fstat"><div class="fstat-n" style="color:${vencidas>0?'var(--red)':'var(--green)'}">${vencidas}</div><div class="fstat-l">vencidas</div></div>`;
-  let list=[...notas];
+  let list=notas.filter(n=>buscaBate(buscaTab.notas,n.titulo,n.texto));
   if(notaFiltro==='pendentes')list=list.filter(n=>!n.feita);
   else if(notaFiltro==='hoje')list=list.filter(n=>n.data===todayStr()&&!n.feita);
   else if(notaFiltro==='vencidas')list=list.filter(n=>!n.feita&&n.data&&n.data<todayStr());
@@ -3031,12 +3050,15 @@ function renderPagos(){
   const [ano,mes]=mesSelecionado.split('-').map(Number);
   const labelEl=document.getElementById('pagos-mes-label');
   if(labelEl) labelEl.textContent=`${MONTHS_PT[mes-1].charAt(0).toUpperCase()+MONTHS_PT[mes-1].slice(1)} ${ano}`;
-  let list=pagos.filter(p=>p.data&&p.data.slice(0,7)===mesSelecionado);
+  const qPagos=buscaTab.pagos.trim();
+  // com busca ativa procura em todos os meses; sem busca, só o mês selecionado
+  let list=qPagos?pagos.filter(p=>p.data&&buscaBate(qPagos,p.nome,p.fone,p.obs)):pagos.filter(p=>p.data&&p.data.slice(0,7)===mesSelecionado);
   // Todos os usuários com acesso a Clientes pagos veem todas as vendas registradas (sem filtro por vendedora)
   if(PLANOS[pagoFiltro]) list=list.filter(p=>planoKey(p.plano)===pagoFiltro);
   else if(['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM'].includes(pagoFiltro)) list=list.filter(p=>p.lead===pagoFiltro);
   list=[...list].sort((a,b)=>Number(b.id)-Number(a.id));
   const el=document.getElementById('pagos-list');
+  if(!list.length&&qPagos){el.innerHTML=buscaVazioHtml(qPagos);return;}
   if(!list.length){el.innerHTML=`<div class="empty-day">${pagos.length?'Nenhum cliente nesse mês.':'Nenhum cliente pago ainda — clique em "+ Adicionar cliente".'}</div>`;return;}
   el.innerHTML=list.map(c=>{
     const planoInfo=planoBadgeHtml(c.plano);
@@ -3295,6 +3317,8 @@ function renderOnboardingPage(){
   let lista=comProgresso;
   if(onboardingFiltro==='pendentes') lista=comProgresso.filter(p=>p.pct<100);
   if(onboardingFiltro==='concluidos') lista=comProgresso.filter(p=>p.pct===100);
+  const qOnb=buscaTab.onboarding.trim();
+  if(qOnb){lista=lista.filter(p=>buscaBate(qOnb,p.nome,p.fone,p.obs));if(!lista.length){el.innerHTML=buscaVazioHtml(qOnb);return;}}
   if(!lista.length){el.innerHTML=`<div style="text-align:center;padding:30px;color:var(--text3)">Nenhum cliente ${onboardingFiltro==='pendentes'?'pendente':onboardingFiltro==='concluidos'?'concluído':'ainda'}.</div>`;return;}
   el.innerHTML=lista.map(p=>{
     const cor=p.pct===100?'var(--green)':p.pct>=34?'#f59e0b':'var(--red)';
@@ -3338,6 +3362,31 @@ function renderOnboardingPage(){
     </div>`;
   }).join('');
 }
+// ============ BUSCA NAS ABAS ============
+// Barra de pesquisa por aba (nome, telefone, observação). O texto fica em buscaTab[aba]; cada render filtra por buscaBate().
+const buscaTab={agenda:'',notas:'',pagos:'',links:'',followups:'',onboarding:''};
+function buscaNorm(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function buscaBate(q,...campos){
+  const termo=buscaNorm(q).trim();
+  if(!termo)return true;
+  const txt=buscaNorm(campos.filter(Boolean).join(' '));
+  if(txt.includes(termo))return true;
+  // telefone: compara só os dígitos, pra achar "11 95120-0079" digitando "951200079"
+  const dig=termo.replace(/\D/g,'');
+  return dig.length>=3&&dig.length===termo.replace(/[\s().+-]/g,'').length&&txt.replace(/\D/g,'').includes(dig);
+}
+let buscaTabTimer=null;
+function setBuscaTab(tab,v){
+  buscaTab[tab]=v;
+  clearTimeout(buscaTabTimer);
+  buscaTabTimer=setTimeout(()=>{try{renderTabByKey(tab);}catch(e){}},150);
+}
+function limparBuscaTab(tab){
+  buscaTab[tab]='';
+  const el=document.getElementById('busca-'+tab);if(el)el.value='';
+  try{renderTabByKey(tab);}catch(e){}
+}
+function buscaVazioHtml(q){return `<div class="empty-day">Nada encontrado para "${escHtml(q.trim())}".</div>`;}
 // ============ LINKS DE PAGAMENTO ============
 // Todos veem e copiam; só o ADMIN cadastra, edita e exclui.
 let linkEditando=null;
@@ -3363,7 +3412,8 @@ function renderLinksPage(){
       ${ed?`<button class="btn-cancel" onclick="linkEditando=null;renderLinksPage()">Cancelar</button>`:''}
     </div>
   </div>`:'';
-  const lista=linksPagamento.length?linksPagamento.map(l=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  const linksVis=linksPagamento.filter(l=>buscaBate(buscaTab.links,l.nome,l.url));
+  const lista=linksPagamento.length&&!linksVis.length?buscaVazioHtml(buscaTab.links):linksVis.length?linksVis.map(l=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
         <div style="font-size:13px;font-weight:700;color:var(--text)">${escHtml(l.nome)}</div>
         <a href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--text2);word-break:break-all">${escHtml(l.url)}</a>
@@ -3830,17 +3880,19 @@ function excluirUsuario(id){
 function renderFollowupsPage(){
   const el=document.getElementById('pg-followups');if(!el)return;
   const hoje=new Date();hoje.setHours(0,0,0,0);
-  const pendentes=calls.filter(c=>c.statusFech==='nao_fechou'||c.statusFech==='nao_compareceu').map(c=>{
+  const qFu=buscaTab.followups;
+  const pendentes=calls.filter(c=>(c.statusFech==='nao_fechou'||c.statusFech==='nao_compareceu')&&buscaBate(qFu,c.nome,c.fone,c.obs,c.obsFech)).map(c=>{
     const dt=new Date(c.data+'T12:00:00');
     return{...c,dias:Math.max(0,Math.round((hoje-dt)/(1000*60*60*24)))};
   }).sort((a,b)=>b.dias-a.dias);
-  const concluidos=calls.filter(c=>c.statusFech==='resolvido').map(c=>{
+  const concluidos=calls.filter(c=>c.statusFech==='resolvido'&&buscaBate(qFu,c.nome,c.fone,c.obs,c.obsFech)).map(c=>{
     const dt=new Date(c.data+'T12:00:00');
     return{...c,dias:Math.max(0,Math.round((hoje-dt)/(1000*60*60*24)))};
   }).sort((a,b)=>a.dias-b.dias);
   const badge=document.getElementById('sb-badge-fu2');
-  if(badge) badge.textContent=pendentes.length>0?pendentes.length:'';
+  if(badge&&!qFu.trim()) badge.textContent=pendentes.length>0?pendentes.length:''; // o número do menu não muda por causa da busca
   let html='';
+  if(qFu.trim()&&!pendentes.length&&!concluidos.length){el.innerHTML=buscaVazioHtml(qFu);return;}
   if(pendentes.length){
     html+=`<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Pendentes (${pendentes.length})</div>`;
     html+=pendentes.map(c=>cardFollowup(c,false)).join('');
