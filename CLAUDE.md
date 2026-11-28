@@ -11,6 +11,10 @@ Interface em português (pt-BR).
 - Configurações guardadas na tabela `notas` com títulos especiais, por exemplo `__meta_mes_AAAA-MM__`, `__meta_sdr_<chave>__`, `__onb_inicio__`, `__onbhide_<id>__`.
 - Para criar um sistema separado, com dados próprios: crie um projeto Supabase novo, recrie as tabelas acima e troque `SB_URL` e `SB_KEY` no `index.html`.
 
+## Links de pagamento
+- Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem e copiam; só o `ADMIN` cadastra, edita e exclui.
+- Cada link é uma linha da tabela `notas` com `titulo='__linkpag__'` e `texto` em JSON `{nome,url}` (id `linkpag_<timestamp>`). `loadAll()` separa essas linhas em `linksPagamento` e as tira do Bloco de notas.
+
 ## Usuários e permissões
 - Chaves fixas: `ADMIN` (vê tudo), `DONO` (Christian), `EDUARDA`, `PAULA` (histórico).
 - Usuários criados pelo sistema ficam na tabela `usuarios` com id `USR_<número>` e um cargo (SDR, Closer...).

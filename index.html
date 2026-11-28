@@ -354,6 +354,10 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       <i class="ti ti-chart-bar" style="font-size:16px" aria-hidden="true"></i>
       <span>Painel ao vivo</span>
     </div>
+    <div class="sb-nav-item" id="nav-links" onclick="switchTabSB('links',this)">
+      <i class="ti ti-link" style="font-size:16px" aria-hidden="true"></i>
+      <span>Links de pagamento</span>
+    </div>
     <div id="sb-aviso-btn" style="display:none">
       <div id="sb-time-label" style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:10px 8px 4px">Time</div>
       <div class="sb-nav-item" id="nav-aviso-item" onclick="abrirEnviarAviso()">
@@ -614,6 +618,12 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 
 </div>
 
+<!-- LINKS DE PAGAMENTO -->
+<div id="tab-links" class="tab-pane">
+  <div class="fluxo-top"><span class="fluxo-title">🔗 Links de pagamento</span></div>
+  <div id="pg-links"></div>
+</div>
+
 <!-- TAXA DE CONVERSÃO -->
 <div id="tab-conversao" class="tab-pane">
   <div class="fluxo-top"><span class="fluxo-title">📈 Taxa de conversão de venda</span></div>
@@ -761,6 +771,7 @@ function renderTabByKey(name){
   else if(name==='motivos'){renderMotivosPage();renderMotivosLeadsPage();}
   else if(name==='followups') renderFollowupsPage();
   else if(name==='onboarding') renderOnboardingPage();
+  else if(name==='links') renderLinksPage();
   else if(name==='desempenho') renderDesempenhoPage();
   else if(name==='usuarios') renderUsuariosPage();
   else if(name==='dashboard') renderDashboardPage();
@@ -1080,6 +1091,7 @@ function leadEtapaLabel(k){return (LEAD_ETAPAS.find(e=>e.key===k)||{}).label||k|
 
 // VARIÁVEIS GLOBAIS
 let calls=[], clientes=[], pagos=[], notas=[], leads=[], propostas=[], metas=[];
+let linksPagamento=[]; // [{id,nome,url}] — guardados na tabela notas com titulo '__linkpag__' e texto JSON
 let leadFormId=null, leadDetailId=null, leadDraggingId=null, propostaFormId=null, propostaFiltroStatus='', metaFormId=null;
 const PROPOSTA_STATUS=[
   {key:'enviada',label:'Enviada',cor:'#60a5fa'},
@@ -1643,7 +1655,8 @@ function loadAll(){
       const m=String(r.titulo).match(/^__onbhide_(.+)__$/);
       if(m) onboardingOcultos[m[1]]=true;
     });
-    notas=(rn||[]).filter(r=>r.titulo!=='__meta_mes__'&&!String(r.titulo).startsWith('__meta_mes_')&&!String(r.titulo).startsWith('__meta_sdr_')&&!String(r.titulo).startsWith('__onb_')&&!String(r.titulo).startsWith('__onbhide_')).map(r=>({id:String(r.id),titulo:r.titulo||'',texto:r.texto||'',data:r.data||'',feita:!!r.feita}));
+    linksPagamento=(rn||[]).filter(r=>r.titulo==='__linkpag__').map(r=>{let d={};try{d=JSON.parse(r.texto||'{}');}catch(e){}return{id:String(r.id),nome:d.nome||'',url:d.url||''};}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    notas=(rn||[]).filter(r=>r.titulo!=='__meta_mes__'&&r.titulo!=='__linkpag__'&&!String(r.titulo).startsWith('__meta_mes_')&&!String(r.titulo).startsWith('__meta_sdr_')&&!String(r.titulo).startsWith('__onb_')&&!String(r.titulo).startsWith('__onbhide_')).map(r=>({id:String(r.id),titulo:r.titulo||'',texto:r.texto||'',data:r.data||'',feita:!!r.feita}));
     hideLoading();
     try{renderAgenda();}catch(e){console.error('renderAgenda:',e);}
     try{renderPagos();}catch(e){console.error('renderPagos:',e);}
@@ -3324,6 +3337,70 @@ function renderOnboardingPage(){
       </div>
     </div>`;
   }).join('');
+}
+// ============ LINKS DE PAGAMENTO ============
+// Todos veem e copiam; só o ADMIN cadastra, edita e exclui.
+let linkEditando=null;
+function escHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function urlSegura(u){
+  let v=String(u||'').trim();
+  if(!v)return'';
+  if(!/^https?:\/\//i.test(v)){ if(/^[a-z][a-z0-9+.-]*:/i.test(v))return''; v='https://'+v; }
+  return v;
+}
+function renderLinksPage(){
+  const el=document.getElementById('pg-links');if(!el)return;
+  const admin=currentUser==='ADMIN';
+  const ed=linkEditando?linksPagamento.find(l=>l.id===linkEditando):null;
+  const form=admin?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">${ed?'Editar link':'Adicionar link'}</div>
+    <div class="form-row">
+      <div class="field"><label>Nome do link</label><input id="lk-nome" type="text" maxlength="80" placeholder="Ex: Consultoria 3 meses — R$ 1.497" value="${ed?escHtml(ed.nome):''}"></div>
+      <div class="field"><label>Link</label><input id="lk-url" type="url" placeholder="https://..." value="${ed?escHtml(ed.url):''}"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-save" onclick="salvarLinkPagamento()">${ed?'Salvar alteração':'Adicionar'}</button>
+      ${ed?`<button class="btn-cancel" onclick="linkEditando=null;renderLinksPage()">Cancelar</button>`:''}
+    </div>
+  </div>`:'';
+  const lista=linksPagamento.length?linksPagamento.map(l=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${escHtml(l.nome)}</div>
+        <a href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--text2);word-break:break-all">${escHtml(l.url)}</a>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn-save" style="padding:6px 14px;font-size:12px" data-url="${escHtml(l.url)}" onclick="copiarFone(this.dataset.url,event)">Copiar link</button>
+        ${admin?`<button class="btn-edit" style="padding:6px 12px;font-size:12px" onclick="linkEditando='${l.id}';renderLinksPage();window.scrollTo(0,0)">Editar</button>
+        <button class="pago-del" onclick="excluirLinkPagamento('${l.id}')" title="Excluir">✕</button>`:''}
+      </div>
+    </div>`).join(''):`<div class="empty-day">${admin?'Nenhum link cadastrado ainda — adicione o primeiro acima.':'Nenhum link de pagamento cadastrado ainda.'}</div>`;
+  el.innerHTML=form+lista;
+}
+function salvarLinkPagamento(){
+  if(currentUser!=='ADMIN')return;
+  const nome=(document.getElementById('lk-nome').value||'').trim();
+  const url=urlSegura(document.getElementById('lk-url').value);
+  if(!nome){alert('Preencha o nome do link.');return;}
+  if(!url){alert('Preencha um link válido (começando com https://).');return;}
+  const id=linkEditando||('linkpag_'+Date.now());
+  const item={id,nome,url};
+  const i=linksPagamento.findIndex(l=>l.id===id);
+  if(i>=0) linksPagamento[i]=item; else linksPagamento.push(item);
+  linksPagamento.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  linkEditando=null;
+  renderLinksPage();
+  sbUpsert('notas',{id,titulo:'__linkpag__',texto:JSON.stringify({nome,url}),data:'',feita:false}).then(r=>{
+    if(!r||!r.ok) alert('Não foi possível salvar o link no banco. Confira a conexão e tente de novo.');
+  });
+}
+function excluirLinkPagamento(id){
+  if(currentUser!=='ADMIN')return;
+  const l=linksPagamento.find(x=>x.id===id);if(!l)return;
+  if(!confirm(`Excluir o link "${l.nome}"?`))return;
+  linksPagamento=linksPagamento.filter(x=>x.id!==id);
+  if(linkEditando===id) linkEditando=null;
+  sbDelete('notas',id);
+  renderLinksPage();
 }
 // ============ DESEMPENHO POR PERÍODO ============
 let despTipo='mes';
