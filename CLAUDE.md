@@ -49,3 +49,8 @@ Interface em português (pt-BR).
 ## Convenções
 - Mudanças pequenas e focadas; sem dependências novas.
 - Não colocar chaves secretas no código. A chave `anon` do Supabase é pública por natureza, e o acesso deve ser protegido por regras (RLS) no próprio Supabase.
+
+## Copiloto SDR (WhatsApp)
+- Arquivo separado: `copiloto-sdr.html` (página única, mesma hospedagem do `index.html`; abre em `/copiloto-sdr.html`). Cópia da função `copiloto-sdr-app` do Supabase — o Supabase serve HTML como texto puro, por isso a página fica hospedada aqui.
+- Usa o projeto Supabase **efeito-vendas-crm-novo** (ref `hjagjrysotydcfbaojjn`, não o do `index.html`), com as edge functions `sdr-copilot` (chama a API da Anthropic; segredo `ANTHROPIC_API_KEY` fica só no Supabase) e `sdr-kb` (base de conhecimento compartilhada, editável na aba "Base de Conhecimento").
+- Fluxo: o SDR cola a mensagem do cliente (ou prints do WhatsApp) e recebe a próxima resposta sugerida pelo Método SINAL, pronta para copiar. Não envia nada sozinho.
