@@ -355,6 +355,10 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       <i class="ti ti-chart-bar" style="font-size:16px" aria-hidden="true"></i>
       <span>Painel ao vivo</span>
     </div>
+    <div class="sb-nav-item" id="nav-equipes" onclick="switchTabSB('equipes',this)">
+      <i class="ti ti-users-group" style="font-size:16px" aria-hidden="true"></i>
+      <span>Equipes de vendas</span>
+    </div>
     <div class="sb-nav-item" id="nav-links" onclick="switchTabSB('links',this)">
       <i class="ti ti-link" style="font-size:16px" aria-hidden="true"></i>
       <span>Links de pagamento</span>
@@ -622,6 +626,19 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 
 </div>
 
+<!-- EQUIPES DE VENDAS -->
+<div id="tab-equipes" class="tab-pane">
+  <div class="fluxo-top" style="margin-bottom:.5rem">
+    <span class="fluxo-title">🏆 Equipes de vendas</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button onclick="navegarMesEquipes(-1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8592;</button>
+      <span id="equipes-mes-label" style="font-size:13px;font-weight:600;color:var(--text);min-width:100px;text-align:center"></span>
+      <button onclick="navegarMesEquipes(1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8594;</button>
+    </div>
+  </div>
+  <div id="pg-equipes"></div>
+</div>
+
 <!-- LINKS DE PAGAMENTO -->
 <div id="tab-links" class="tab-pane">
   <div class="fluxo-top"><span class="fluxo-title">🔗 Links de pagamento</span></div>
@@ -779,6 +796,7 @@ function renderTabByKey(name){
   else if(name==='followups') renderFollowupsPage();
   else if(name==='onboarding') renderOnboardingPage();
   else if(name==='links') renderLinksPage();
+  else if(name==='equipes') renderEquipesPage();
   else if(name==='desempenho') renderDesempenhoPage();
   else if(name==='usuarios') renderUsuariosPage();
   else if(name==='dashboard') renderDashboardPage();
@@ -1008,6 +1026,7 @@ const PERMS=[
   {key:'notas',navId:'nav-notas',label:'Bloco de notas'},
   {key:'pagos',navId:'nav-pagos',label:'Clientes pagos'},
   {key:'vendas',navId:'nav-vendas',label:'Painel ao vivo'},
+  {key:'equipes',navId:'nav-equipes',label:'Equipes de vendas'},
   {key:'aviso',navId:'nav-aviso-item',label:'Enviar aviso'},
   {key:'onboarding',navId:'nav-onboarding',label:'Onboarding'},
   {key:'desempenho',navId:'nav-desempenho',label:'Desempenho'},
@@ -1097,6 +1116,7 @@ function leadEtapaLabel(k){return (LEAD_ETAPAS.find(e=>e.key===k)||{}).label||k|
 
 // VARIÁVEIS GLOBAIS
 let calls=[], clientes=[], pagos=[], notas=[], leads=[], propostas=[], metas=[];
+let equipesVendas=null; // [{id,nome,cor,membros:[chave]}] — linha única da tabela notas: id 'equipes_config', titulo '__equipes__', texto JSON
 let linksPagamento=[]; // [{id,nome,url}] — guardados na tabela notas com titulo '__linkpag__' e texto JSON
 let leadFormId=null, leadDetailId=null, leadDraggingId=null, propostaFormId=null, propostaFiltroStatus='', metaFormId=null;
 const PROPOSTA_STATUS=[
@@ -1661,8 +1681,10 @@ function loadAll(){
       const m=String(r.titulo).match(/^__onbhide_(.+)__$/);
       if(m) onboardingOcultos[m[1]]=true;
     });
+    const eqRow=(rn||[]).find(r=>r.titulo==='__equipes__');
+    if(eqRow){try{const v=JSON.parse(eqRow.texto||'[]');if(Array.isArray(v))equipesVendas=v;}catch(e){}}
     linksPagamento=(rn||[]).filter(r=>r.titulo==='__linkpag__').map(r=>{let d={};try{d=JSON.parse(r.texto||'{}');}catch(e){}return{id:String(r.id),nome:d.nome||'',url:d.url||''};}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
-    notas=(rn||[]).filter(r=>r.titulo!=='__meta_mes__'&&r.titulo!=='__linkpag__'&&!String(r.titulo).startsWith('__meta_mes_')&&!String(r.titulo).startsWith('__meta_sdr_')&&!String(r.titulo).startsWith('__onb_')&&!String(r.titulo).startsWith('__onbhide_')).map(r=>({id:String(r.id),titulo:r.titulo||'',texto:r.texto||'',data:r.data||'',feita:!!r.feita}));
+    notas=(rn||[]).filter(r=>r.titulo!=='__meta_mes__'&&r.titulo!=='__linkpag__'&&r.titulo!=='__equipes__'&&!String(r.titulo).startsWith('__meta_mes_')&&!String(r.titulo).startsWith('__meta_sdr_')&&!String(r.titulo).startsWith('__onb_')&&!String(r.titulo).startsWith('__onbhide_')).map(r=>({id:String(r.id),titulo:r.titulo||'',texto:r.texto||'',data:r.data||'',feita:!!r.feita}));
     hideLoading();
     try{renderAgenda();}catch(e){console.error('renderAgenda:',e);}
     try{renderPagos();}catch(e){console.error('renderPagos:',e);}
@@ -3382,6 +3404,146 @@ function limparBuscaTab(tab){
   try{renderTabByKey(tab);}catch(e){}
 }
 function buscaVazioHtml(q){return `<div class="empty-day">Nada encontrado para "${escHtml(q.trim())}".</div>`;}
+// ============ EQUIPES DE VENDAS ============
+// Cada venda conta para a equipe de QUEM FECHOU (campo fechamento; recompra conta para a mesma pessoa).
+// Membros = chaves de pessoa (DONO = Christian, EDUARDA, USR_...). Só o ADMIN monta as equipes; todos com acesso veem.
+const EQUIPES_PADRAO=[{id:'eq_tropa',nome:'Tropa de Elite',cor:'#f87171',membros:[]},{id:'eq_milhao',nome:'Time do Milhão',cor:'#fbbf24',membros:[]},{id:'eq_a',nome:'Time A',cor:'#60a5fa',membros:[]}];
+const EQUIPE_CORES=['#f87171','#fbbf24','#60a5fa','#34d399','#c084fc','#fb923c','#22d3ee','#f472b6'];
+let mesEquipes=mesSelecionado;
+let equipeMontando=false;
+function getEquipes(){return equipesVendas||EQUIPES_PADRAO.map(e=>({...e,membros:[]}));}
+function pessoasEquipe(){return [{key:'DONO',label:'Christian'},...getSDRsAtivos().map(s=>({key:s.key,label:s.label}))];}
+// todas as chaves que representam a mesma pessoa (ex.: Eduarda tem a conta fixa EDUARDA e a conta nova USR_...)
+function chavesDaPessoa(key){
+  const nome=(nomeVendedora(key)||'').trim().toLowerCase();
+  const ch=new Set([key]);
+  if(nome){
+    if(nome==='eduarda') ch.add('EDUARDA');
+    usuariosCustom.forEach(u=>{if((u.nome||'').trim().toLowerCase()===nome) ch.add(u.id);});
+  }
+  return ch;
+}
+function quemFechou(p){const f=p.fechamento||'';return f.startsWith('RECOMPRA_')?f.slice(9):f;}
+function navegarMesEquipes(dir){
+  const [ano,mes]=mesEquipes.split('-').map(Number);
+  const d=new Date(ano,mes-1+dir,1);
+  mesEquipes=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  renderEquipesPage();
+}
+function salvarEquipes(lista){
+  equipesVendas=lista;
+  renderEquipesPage();
+  sbUpsert('notas',{id:'equipes_config',titulo:'__equipes__',texto:JSON.stringify(lista),data:'',feita:false}).then(r=>{
+    if(!r||!r.ok) alert('Não foi possível salvar as equipes no banco. Confira a conexão e tente de novo.');
+  });
+}
+// coloca a pessoa na equipe clicada (e tira de qualquer outra); clicar de novo tira da equipe
+function alternarMembroEquipe(eqId,key){
+  if(currentUser!=='ADMIN')return;
+  const lista=getEquipes().map(e=>({...e,membros:[...(e.membros||[])]}));
+  const alvo=lista.find(e=>e.id===eqId);if(!alvo)return;
+  const jaEsta=alvo.membros.includes(key);
+  lista.forEach(e=>{e.membros=e.membros.filter(k=>k!==key);});
+  if(!jaEsta) alvo.membros.push(key);
+  salvarEquipes(lista);
+}
+function renomearEquipe(eqId){
+  if(currentUser!=='ADMIN')return;
+  const lista=getEquipes().map(e=>({...e}));
+  const e=lista.find(x=>x.id===eqId);if(!e)return;
+  const nome=prompt('Nome da equipe:',e.nome);
+  if(!nome||!nome.trim())return;
+  e.nome=nome.trim().slice(0,40);
+  salvarEquipes(lista);
+}
+function novaEquipe(){
+  if(currentUser!=='ADMIN')return;
+  const nome=prompt('Nome da nova equipe:');
+  if(!nome||!nome.trim())return;
+  const lista=getEquipes().map(e=>({...e}));
+  lista.push({id:'eq_'+Date.now(),nome:nome.trim().slice(0,40),cor:EQUIPE_CORES[lista.length%EQUIPE_CORES.length],membros:[]});
+  salvarEquipes(lista);
+}
+function excluirEquipe(eqId){
+  if(currentUser!=='ADMIN')return;
+  const lista=getEquipes();
+  const e=lista.find(x=>x.id===eqId);if(!e)return;
+  if(!confirm(`Excluir a equipe "${e.nome}"? As vendas dos membros passam para "Sem equipe".`))return;
+  salvarEquipes(lista.filter(x=>x.id!==eqId));
+}
+function renderEquipesPage(){
+  const el=document.getElementById('pg-equipes');if(!el)return;
+  const [ano,mes]=mesEquipes.split('-').map(Number);
+  const lbl=document.getElementById('equipes-mes-label');
+  if(lbl) lbl.textContent=`${MONTHS_PT[mes-1].charAt(0).toUpperCase()+MONTHS_PT[mes-1].slice(1)} ${ano}`;
+  const admin=currentUser==='ADMIN';
+  const equipes=getEquipes();
+  const pessoas=pessoasEquipe();
+  const nomePessoa=k=>(pessoas.find(p=>p.key===k)||{}).label||nomeVendedora(k)||k;
+  const fmt=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const listaMes=pagos.filter(p=>p.data&&p.data.slice(0,7)===mesEquipes);
+  const totalMes=listaMes.reduce((s,p)=>s+(p.valor||0),0);
+  // de quem é cada chave de fechamento → equipe
+  const usadas=new Set();
+  const dados=equipes.map(e=>{
+    const membros=(e.membros||[]).map(k=>{
+      const ch=chavesDaPessoa(k);
+      const vendas=listaMes.filter(p=>ch.has(quemFechou(p)));
+      vendas.forEach(p=>usadas.add(p));
+      return{key:k,label:nomePessoa(k),qtd:vendas.length,fat:vendas.reduce((s,p)=>s+(p.valor||0),0)};
+    }).sort((a,b)=>b.fat-a.fat);
+    const fat=membros.reduce((s,m)=>s+m.fat,0),qtd=membros.reduce((s,m)=>s+m.qtd,0);
+    return{...e,membrosDados:membros,fat,qtd};
+  }).sort((a,b)=>b.fat-a.fat||b.qtd-a.qtd);
+  const semEquipe=listaMes.filter(p=>!usadas.has(p));
+  const fatSem=semEquipe.reduce((s,p)=>s+(p.valor||0),0);
+  const maxFat=Math.max(1,...dados.map(d=>d.fat));
+  const medalhas=['🥇','🥈','🥉'];
+  const cards=dados.map((d,i)=>{
+    const pct=totalMes>0?Math.round(d.fat/totalMes*100):0;
+    const ticket=d.qtd?d.fat/d.qtd:0;
+    return`<div style="background:var(--bg2);border:1px solid ${d.cor}55;border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px">${d.fat>0?(medalhas[i]||''):''}</span>
+          <span style="font-size:16px;font-weight:800;color:${d.cor}">${escHtml(d.nome)}</span>
+          ${admin?`<span onclick="renomearEquipe('${d.id}')" title="Renomear" style="font-size:11px;color:var(--text3);cursor:pointer">✏️</span><span onclick="excluirEquipe('${d.id}')" title="Excluir equipe" style="font-size:11px;color:var(--text3);cursor:pointer">🗑️</span>`:''}
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:22px;font-weight:800;color:${d.cor}">${fmt(d.fat)}</div>
+          <div style="font-size:11px;color:var(--text2)">${d.qtd} venda${d.qtd!==1?'s':''} · ticket médio ${fmt(ticket)} · ${pct}% do mês</div>
+        </div>
+      </div>
+      <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${Math.round(d.fat/maxFat*100)}%;background:${d.cor};border-radius:4px"></div></div>
+      ${d.membrosDados.length?d.membrosDados.map(m=>`<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-top:1px solid var(--border)">
+          <span style="color:var(--text)">${escHtml(m.label)}</span>
+          <span style="color:var(--text2)">${m.qtd} venda${m.qtd!==1?'s':''} · <b style="color:var(--text)">${fmt(m.fat)}</b></span>
+        </div>`).join(''):`<div style="font-size:12px;color:var(--text3)">Nenhum vendedor nesta equipe ainda${admin?' — monte a equipe abaixo.':'.'}</div>`}
+    </div>`;
+  }).join('');
+  const semHtml=semEquipe.length?`<div style="background:var(--bg2);border:1px dashed var(--border);border-radius:14px;padding:.9rem 1.25rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:13px;font-weight:700;color:var(--text2)">Sem equipe</span>
+      <span style="font-size:12px;color:var(--text2)">${semEquipe.length} venda${semEquipe.length!==1?'s':''} · <b style="color:var(--text)">${fmt(fatSem)}</b> <span style="color:var(--text3)">(quem fechou não está em nenhuma equipe, ou não foi informado)</span></span>
+    </div>`:'';
+  const resumo=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">Faturamento do mês: <b style="color:var(--text)">${fmt(totalMes)}</b> · ${listaMes.length} venda${listaMes.length!==1?'s':''}. Cada venda conta para a equipe de quem <b>fechou</b>.</div>`;
+  let montar='';
+  if(admin){
+    montar=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="equipeMontando=!equipeMontando;renderEquipesPage()">
+        <span style="font-size:13px;font-weight:700;color:var(--text)">⚙️ Montar equipes</span>
+        <span style="font-size:12px;color:var(--text3)">${equipeMontando?'▲ fechar':'▼ abrir'}</span>
+      </div>
+      ${equipeMontando?`<div style="font-size:11.5px;color:var(--text3);margin:8px 0 10px">Clique no nome para colocar a pessoa na equipe (ela sai da equipe anterior). Clique de novo para tirar.</div>
+      ${equipes.map(e=>`<div style="margin-bottom:12px">
+          <div style="font-size:12px;font-weight:700;color:${e.cor};margin-bottom:6px">${escHtml(e.nome)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">${pessoas.map(p=>{const dentro=(e.membros||[]).includes(p.key);const outra=!dentro&&equipes.find(o=>(o.membros||[]).includes(p.key));
+            return`<span onclick="alternarMembroEquipe('${e.id}','${p.key}')" style="font-size:12px;padding:5px 11px;border-radius:8px;cursor:pointer;border:1px solid ${dentro?e.cor:'var(--border)'};background:${dentro?corBgSuave(e.cor):'var(--bg3)'};color:${dentro?e.cor:'var(--text2)'};font-weight:${dentro?700:500}">${dentro?'✓ ':''}${escHtml(p.label)}${outra?` <span style="font-size:10px;color:var(--text3)">(${escHtml(outra.nome)})</span>`:''}</span>`;}).join('')}</div>
+        </div>`).join('')}
+      <button class="btn-edit" style="font-size:12px;padding:6px 12px" onclick="novaEquipe()">+ Nova equipe</button>`:''}
+    </div>`;
+  }
+  el.innerHTML=resumo+cards+semHtml+montar;
+}
 // ============ LINKS DE PAGAMENTO ============
 // Todos veem, copiam, cadastram e editam; só o ADMIN exclui.
 let linkEditando=null;

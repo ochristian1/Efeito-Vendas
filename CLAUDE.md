@@ -18,6 +18,11 @@ Interface em português (pt-BR).
 - Agenda, Bloco de notas, Clientes pagos, Links de pagamento, Follow-up e Onboarding têm uma barra de pesquisa fixa no HTML da aba (`busca-<aba>`). O texto fica em `buscaTab[aba]` e cada render filtra com `buscaBate(q, ...campos)` (ignora acentos; telefone compara só dígitos). O Funil SDR tinha busca própria (`funilBusca`).
 - Com busca ativa, a Agenda e Clientes pagos procuram em todas as datas/meses, não só no período em tela.
 
+## Equipes de vendas
+- Aba "Equipes de vendas" (`tab-equipes`, `renderEquipesPage()`, permissão `equipes`): faturamento do mês por equipe (Tropa de Elite, Time do Milhão, Time A por padrão), com detalhe por vendedor e uma linha "Sem equipe".
+- Cada venda conta para a equipe de quem **fechou** (`fechamento`; `RECOMPRA_X` conta para X). `chavesDaPessoa()` junta as contas da mesma pessoa (ex.: as duas da Eduarda). Christian entra como `DONO`.
+- Só o `ADMIN` monta as equipes ("⚙️ Montar equipes": clicar no nome põe a pessoa na equipe e a tira das outras), renomeia, cria e exclui. A configuração é uma linha da tabela `notas` (id `equipes_config`, titulo `__equipes__`, texto JSON `[{id,nome,cor,membros}]`).
+
 ## Links de pagamento
 - Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem, copiam, cadastram e editam; só o `ADMIN` exclui.
 - Cada link é uma linha da tabela `notas` com `titulo='__linkpag__'` e `texto` em JSON `{nome,url}` (id `linkpag_<timestamp>`). `loadAll()` separa essas linhas em `linksPagamento` e as tira do Bloco de notas.
