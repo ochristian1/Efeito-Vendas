@@ -16,7 +16,7 @@ Interface em português (pt-BR).
 - Com busca ativa, a Agenda e Clientes pagos procuram em todas as datas/meses, não só no período em tela.
 
 ## Links de pagamento
-- Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem e copiam; só o `ADMIN` cadastra, edita e exclui.
+- Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem, copiam, cadastram e editam; só o `ADMIN` exclui.
 - Cada link é uma linha da tabela `notas` com `titulo='__linkpag__'` e `texto` em JSON `{nome,url}` (id `linkpag_<timestamp>`). `loadAll()` separa essas linhas em `linksPagamento` e as tira do Bloco de notas.
 
 ## Usuários e permissões

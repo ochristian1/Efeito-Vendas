@@ -3388,7 +3388,7 @@ function limparBuscaTab(tab){
 }
 function buscaVazioHtml(q){return `<div class="empty-day">Nada encontrado para "${escHtml(q.trim())}".</div>`;}
 // ============ LINKS DE PAGAMENTO ============
-// Todos veem e copiam; só o ADMIN cadastra, edita e exclui.
+// Todos veem, copiam, cadastram e editam; só o ADMIN exclui.
 let linkEditando=null;
 function escHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function urlSegura(u){
@@ -3401,7 +3401,7 @@ function renderLinksPage(){
   const el=document.getElementById('pg-links');if(!el)return;
   const admin=currentUser==='ADMIN';
   const ed=linkEditando?linksPagamento.find(l=>l.id===linkEditando):null;
-  const form=admin?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem">
+  const form=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem">
     <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">${ed?'Editar link':'Adicionar link'}</div>
     <div class="form-row">
       <div class="field"><label>Nome do link</label><input id="lk-nome" type="text" maxlength="80" placeholder="Ex: Consultoria 3 meses — R$ 1.497" value="${ed?escHtml(ed.nome):''}"></div>
@@ -3411,7 +3411,7 @@ function renderLinksPage(){
       <button class="btn-save" onclick="salvarLinkPagamento()">${ed?'Salvar alteração':'Adicionar'}</button>
       ${ed?`<button class="btn-cancel" onclick="linkEditando=null;renderLinksPage()">Cancelar</button>`:''}
     </div>
-  </div>`:'';
+  </div>`;
   const linksVis=linksPagamento.filter(l=>buscaBate(buscaTab.links,l.nome,l.url));
   const lista=linksPagamento.length&&!linksVis.length?buscaVazioHtml(buscaTab.links):linksVis.length?linksVis.map(l=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
@@ -3420,14 +3420,14 @@ function renderLinksPage(){
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0">
         <button class="btn-save" style="padding:6px 14px;font-size:12px" data-url="${escHtml(l.url)}" onclick="copiarFone(this.dataset.url,event)">Copiar link</button>
-        ${admin?`<button class="btn-edit" style="padding:6px 12px;font-size:12px" onclick="linkEditando='${l.id}';renderLinksPage();window.scrollTo(0,0)">Editar</button>
-        <button class="pago-del" onclick="excluirLinkPagamento('${l.id}')" title="Excluir">✕</button>`:''}
+        <button class="btn-edit" style="padding:6px 12px;font-size:12px" onclick="linkEditando='${l.id}';renderLinksPage();window.scrollTo(0,0)">Editar</button>
+        ${admin?`<button class="pago-del" onclick="excluirLinkPagamento('${l.id}')" title="Excluir">✕</button>`:''}
       </div>
-    </div>`).join(''):`<div class="empty-day">${admin?'Nenhum link cadastrado ainda — adicione o primeiro acima.':'Nenhum link de pagamento cadastrado ainda.'}</div>`;
+    </div>`).join(''):`<div class="empty-day">Nenhum link cadastrado ainda — adicione o primeiro acima.</div>`;
   el.innerHTML=form+lista;
 }
 function salvarLinkPagamento(){
-  if(currentUser!=='ADMIN')return;
+  if(!currentUser)return;
   const nome=(document.getElementById('lk-nome').value||'').trim();
   const url=urlSegura(document.getElementById('lk-url').value);
   if(!nome){alert('Preencha o nome do link.');return;}
