@@ -630,11 +630,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
 <div id="tab-equipes" class="tab-pane">
   <div class="fluxo-top" style="margin-bottom:.5rem">
     <span class="fluxo-title">🏆 Equipes de vendas</span>
-    <div style="display:flex;align-items:center;gap:8px">
-      <button onclick="navegarMesEquipes(-1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8592;</button>
-      <span id="equipes-mes-label" style="font-size:13px;font-weight:600;color:var(--text);min-width:100px;text-align:center"></span>
-      <button onclick="navegarMesEquipes(1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8594;</button>
-    </div>
+    <div id="equipes-periodo" style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)"></div>
   </div>
   <div id="pg-equipes"></div>
 </div>
@@ -1116,7 +1112,8 @@ function leadEtapaLabel(k){return (LEAD_ETAPAS.find(e=>e.key===k)||{}).label||k|
 
 // VARIÁVEIS GLOBAIS
 let calls=[], clientes=[], pagos=[], notas=[], leads=[], propostas=[], metas=[];
-let equipesVendas=null; // [{id,nome,cor,membros:[chave]}] — linha única da tabela notas: id 'equipes_config', titulo '__equipes__', texto JSON
+let equipesVendas=null; // [{id,nome,cor,membros:[chave]}]
+let equipesPeriodo=null; // {inicio:'AAAA-MM-DD',fim:'AAAA-MM-DD'} — tudo na linha única da tabela notas: id 'equipes_config', titulo '__equipes__', texto JSON {equipes,inicio,fim}
 let linksPagamento=[]; // [{id,nome,url}] — guardados na tabela notas com titulo '__linkpag__' e texto JSON
 let leadFormId=null, leadDetailId=null, leadDraggingId=null, propostaFormId=null, propostaFiltroStatus='', metaFormId=null;
 const PROPOSTA_STATUS=[
@@ -1682,7 +1679,10 @@ function loadAll(){
       if(m) onboardingOcultos[m[1]]=true;
     });
     const eqRow=(rn||[]).find(r=>r.titulo==='__equipes__');
-    if(eqRow){try{const v=JSON.parse(eqRow.texto||'[]');if(Array.isArray(v))equipesVendas=v;}catch(e){}}
+    if(eqRow){try{const v=JSON.parse(eqRow.texto||'[]');
+      if(Array.isArray(v)) equipesVendas=v; // formato antigo: só a lista
+      else if(v&&Array.isArray(v.equipes)){equipesVendas=v.equipes;if(v.inicio&&v.fim)equipesPeriodo={inicio:v.inicio,fim:v.fim};}
+    }catch(e){}}
     linksPagamento=(rn||[]).filter(r=>r.titulo==='__linkpag__').map(r=>{let d={};try{d=JSON.parse(r.texto||'{}');}catch(e){}return{id:String(r.id),nome:d.nome||'',url:d.url||''};}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
     notas=(rn||[]).filter(r=>r.titulo!=='__meta_mes__'&&r.titulo!=='__linkpag__'&&r.titulo!=='__equipes__'&&!String(r.titulo).startsWith('__meta_mes_')&&!String(r.titulo).startsWith('__meta_sdr_')&&!String(r.titulo).startsWith('__onb_')&&!String(r.titulo).startsWith('__onbhide_')).map(r=>({id:String(r.id),titulo:r.titulo||'',texto:r.texto||'',data:r.data||'',feita:!!r.feita}));
     hideLoading();
@@ -3409,7 +3409,8 @@ function buscaVazioHtml(q){return `<div class="empty-day">Nada encontrado para "
 // Membros = chaves de pessoa (DONO = Christian, EDUARDA, USR_...). Só o ADMIN monta as equipes; todos com acesso veem.
 const EQUIPES_PADRAO=[{id:'eq_tropa',nome:'Tropa de Elite',cor:'#f87171',membros:[]},{id:'eq_milhao',nome:'Time do Milhão',cor:'#fbbf24',membros:[]},{id:'eq_a',nome:'Time A',cor:'#60a5fa',membros:[]}];
 const EQUIPE_CORES=['#f87171','#fbbf24','#60a5fa','#34d399','#c084fc','#fb923c','#22d3ee','#f472b6'];
-let mesEquipes=mesSelecionado;
+const EQUIPES_PERIODO_PADRAO={inicio:'2026-11-01',fim:'2026-12-31'}; // disputa: novembro + dezembro, acumulado
+function getPeriodoEquipes(){return equipesPeriodo||EQUIPES_PERIODO_PADRAO;}
 let equipeMontando=false;
 function getEquipes(){return equipesVendas||EQUIPES_PADRAO.map(e=>({...e,membros:[]}));}
 function pessoasEquipe(){return [{key:'DONO',label:'Christian'},...getSDRsAtivos().map(s=>({key:s.key,label:s.label}))];}
@@ -3424,16 +3425,18 @@ function chavesDaPessoa(key){
   return ch;
 }
 function quemFechou(p){const f=p.fechamento||'';return f.startsWith('RECOMPRA_')?f.slice(9):f;}
-function navegarMesEquipes(dir){
-  const [ano,mes]=mesEquipes.split('-').map(Number);
-  const d=new Date(ano,mes-1+dir,1);
-  mesEquipes=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-  renderEquipesPage();
+function setPeriodoEquipes(){
+  if(currentUser!=='ADMIN')return;
+  const ini=(document.getElementById('eq-ini')||{}).value,fim=(document.getElementById('eq-fim')||{}).value;
+  if(!ini||!fim||ini>fim){alert('Escolha uma data inicial anterior à data final.');renderEquipesPage();return;}
+  equipesPeriodo={inicio:ini,fim};
+  salvarEquipes(getEquipes());
 }
 function salvarEquipes(lista){
   equipesVendas=lista;
   renderEquipesPage();
-  sbUpsert('notas',{id:'equipes_config',titulo:'__equipes__',texto:JSON.stringify(lista),data:'',feita:false}).then(r=>{
+  const per=getPeriodoEquipes();
+  sbUpsert('notas',{id:'equipes_config',titulo:'__equipes__',texto:JSON.stringify({equipes:lista,inicio:per.inicio,fim:per.fim}),data:'',feita:false}).then(r=>{
     if(!r||!r.ok) alert('Não foi possível salvar as equipes no banco. Confira a conexão e tente de novo.');
   });
 }
@@ -3473,15 +3476,17 @@ function excluirEquipe(eqId){
 }
 function renderEquipesPage(){
   const el=document.getElementById('pg-equipes');if(!el)return;
-  const [ano,mes]=mesEquipes.split('-').map(Number);
-  const lbl=document.getElementById('equipes-mes-label');
-  if(lbl) lbl.textContent=`${MONTHS_PT[mes-1].charAt(0).toUpperCase()+MONTHS_PT[mes-1].slice(1)} ${ano}`;
   const admin=currentUser==='ADMIN';
+  const per=getPeriodoEquipes();
+  const elPer=document.getElementById('equipes-periodo');
+  if(elPer) elPer.innerHTML=admin
+    ?`De <input id="eq-ini" type="date" value="${per.inicio}" onchange="setPeriodoEquipes()" style="width:auto;padding:4px 6px;font-size:12px"> até <input id="eq-fim" type="date" value="${per.fim}" onchange="setPeriodoEquipes()" style="width:auto;padding:4px 6px;font-size:12px">`
+    :`Período: <b style="color:var(--text)">${fmtDateBR(per.inicio)} a ${fmtDateBR(per.fim)}</b>`;
   const equipes=getEquipes();
   const pessoas=pessoasEquipe();
   const nomePessoa=k=>(pessoas.find(p=>p.key===k)||{}).label||nomeVendedora(k)||k;
   const fmt=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const listaMes=pagos.filter(p=>p.data&&p.data.slice(0,7)===mesEquipes);
+  const listaMes=pagos.filter(p=>p.data&&p.data>=per.inicio&&p.data<=per.fim); // acumulado no período (ex.: 01/11 a 31/12)
   const totalMes=listaMes.reduce((s,p)=>s+(p.valor||0),0);
   // de quem é cada chave de fechamento → equipe
   const usadas=new Set();
@@ -3511,7 +3516,7 @@ function renderEquipesPage(){
         </div>
         <div style="text-align:right">
           <div style="font-size:22px;font-weight:800;color:${d.cor}">${fmt(d.fat)}</div>
-          <div style="font-size:11px;color:var(--text2)">${d.qtd} venda${d.qtd!==1?'s':''} · ticket médio ${fmt(ticket)} · ${pct}% do mês</div>
+          <div style="font-size:11px;color:var(--text2)">${d.qtd} venda${d.qtd!==1?'s':''} · ticket médio ${fmt(ticket)} · ${pct}% do período</div>
         </div>
       </div>
       <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${Math.round(d.fat/maxFat*100)}%;background:${d.cor};border-radius:4px"></div></div>
@@ -3525,7 +3530,7 @@ function renderEquipesPage(){
       <span style="font-size:13px;font-weight:700;color:var(--text2)">Sem equipe</span>
       <span style="font-size:12px;color:var(--text2)">${semEquipe.length} venda${semEquipe.length!==1?'s':''} · <b style="color:var(--text)">${fmt(fatSem)}</b> <span style="color:var(--text3)">(quem fechou não está em nenhuma equipe, ou não foi informado)</span></span>
     </div>`:'';
-  const resumo=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">Faturamento do mês: <b style="color:var(--text)">${fmt(totalMes)}</b> · ${listaMes.length} venda${listaMes.length!==1?'s':''}. Cada venda conta para a equipe de quem <b>fechou</b>.</div>`;
+  const resumo=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">Faturamento acumulado de ${fmtDateBR(per.inicio)} a ${fmtDateBR(per.fim)}: <b style="color:var(--text)">${fmt(totalMes)}</b> · ${listaMes.length} venda${listaMes.length!==1?'s':''}. Cada venda conta para a equipe de quem <b>fechou</b>.</div>`;
   let montar='';
   if(admin){
     montar=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:6px">
