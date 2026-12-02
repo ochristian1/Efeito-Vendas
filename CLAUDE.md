@@ -11,8 +11,11 @@ Interface em português (pt-BR).
 - Configurações guardadas na tabela `notas` com títulos especiais, por exemplo `__meta_mes_AAAA-MM__`, `__meta_sdr_<chave>__`, `__onb_inicio__`, `__onbhide_<id>__`.
 - Para criar um sistema separado, com dados próprios: crie um projeto Supabase novo, recrie as tabelas acima e troque `SB_URL` e `SB_KEY` no `index.html`.
 
+## Funil SDR (desativado)
+- A aba Funil SDR saiu do menu lateral e da lista de permissões (`PERMS`) a pedido do dono. O código (`renderFunilSDRPage` etc.), a aba `tab-funil-sdr` e a tabela `leads` continuam no projeto, só sem acesso pela interface. Para reativar, devolva o item `nav-leads` ao menu e a entrada `leads` em `PERMS`.
+
 ## Busca nas abas
-- Agenda, Bloco de notas, Clientes pagos, Links de pagamento, Follow-up e Onboarding têm uma barra de pesquisa fixa no HTML da aba (`busca-<aba>`). O texto fica em `buscaTab[aba]` e cada render filtra com `buscaBate(q, ...campos)` (ignora acentos; telefone compara só dígitos). O Funil SDR tem a busca própria (`funilBusca`).
+- Agenda, Bloco de notas, Clientes pagos, Links de pagamento, Follow-up e Onboarding têm uma barra de pesquisa fixa no HTML da aba (`busca-<aba>`). O texto fica em `buscaTab[aba]` e cada render filtra com `buscaBate(q, ...campos)` (ignora acentos; telefone compara só dígitos). O Funil SDR tinha busca própria (`funilBusca`).
 - Com busca ativa, a Agenda e Clientes pagos procuram em todas as datas/meses, não só no período em tela.
 
 ## Links de pagamento

@@ -341,11 +341,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
       <span>Agenda</span>
       <span class="sb-badge" id="sb-badge-agenda"></span>
     </div>
-    <div class="sb-nav-item" id="nav-leads" onclick="switchTabSB('funil-sdr',this)">
-      <i class="ti ti-phone-outgoing" style="font-size:16px;color:#fbbf24" aria-hidden="true"></i>
-      <span style="color:#fbbf24">Funil SDR</span>
-      <span class="sb-badge" id="sb-badge-funil"></span>
-    </div>
+    <!-- Funil SDR: removido do menu a pedido (o código e os dados de leads continuam, só não há mais acesso pela lateral) -->
     <div class="sb-nav-item" id="nav-notas" onclick="switchTabSB('notas',this)">
       <i class="ti ti-notebook" style="font-size:16px" aria-hidden="true"></i>
       <span>Bloco de notas</span>
@@ -1005,7 +1001,6 @@ function aplicarMudancasDoMeuUsuario(){
 }
 const PERMS=[
   {key:'agenda',navId:'nav-agenda',label:'Agenda'},
-  {key:'leads',navId:'nav-leads',label:'Funil SDR'},
   {key:'pipeline',navId:'nav-pipeline',label:'Pipeline'},
   {key:'propostas',navId:'nav-propostas',label:'Propostas'},
   {key:'metas',navId:'nav-metas',label:'Metas'},
