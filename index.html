@@ -812,12 +812,12 @@ function switchTabSB(name,el){
   renderTabByKey(name); // resposta instantânea com dados já em memória
   loadAll().then(()=>{try{renderTabByKey(name);}catch(e){}}); // depois atualiza com dados frescos do banco
   if(name==='funil-sdr') iniciarFunilPolling(); else pararFunilPolling();
-  if(name==='vendas') iniciarVendasPolling(); else pararVendasPolling();
+  if(name==='vendas'||name==='equipes') iniciarVendasPolling(); else pararVendasPolling();
 }
 let vendasPollTimer=null;
 function iniciarVendasPolling(){
   pararVendasPolling();
-  // Painel ao vivo: enquanto estiver aberto e visível, busca só os clientes pagos a cada 30s (faturamento alterado por outra pessoa/aba aparece sozinho).
+  // Painel ao vivo e Equipes de vendas: enquanto estiver aberto e visível, busca só os clientes pagos a cada 30s (faturamento alterado por outra pessoa/aba aparece sozinho).
   // Busca enxuta de propósito: o plano gratuito do Supabase tem limite de tráfego (egress).
   vendasPollTimer=setInterval(()=>{
     if(document.hidden)return;
@@ -826,6 +826,8 @@ function iniciarVendasPolling(){
       pagos=rp.map(mapPago);
       const ativo=document.getElementById('tab-vendas');
       if(ativo&&ativo.classList.contains('active')) renderVendas();
+      const ativoEq=document.getElementById('tab-equipes');
+      if(ativoEq&&ativoEq.classList.contains('active')) renderEquipesPage();
     }).catch(()=>{});
   },30000);
 }
@@ -3425,11 +3427,29 @@ function chavesDaPessoa(key){
   return ch;
 }
 function quemFechou(p){const f=p.fechamento||'';return f.startsWith('RECOMPRA_')?f.slice(9):f;}
+// Filtro de datas da tela: cada pessoa escolhe o que quer analisar (não salva no banco). Começa no período oficial da disputa.
+let equipesFiltro=null; // {inicio,fim} ou null = período oficial
+function getFiltroEquipes(){return equipesFiltro||getPeriodoEquipes();}
+function hojeISO(){return todayStr();}
+function setFiltroEquipes(modo){
+  const h=hojeISO(),m=h.slice(0,7);
+  if(modo==='disputa') equipesFiltro=null;
+  else if(modo==='hoje') equipesFiltro={inicio:h,fim:h};
+  else if(modo==='mes') equipesFiltro={inicio:m+'-01',fim:h};
+  else if(modo==='mespassado'){const d=new Date(h+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);const a=d.toISOString().slice(0,7);const fimD=new Date(d.getFullYear(),d.getMonth()+1,0);equipesFiltro={inicio:a+'-01',fim:`${a}-${String(fimD.getDate()).padStart(2,'0')}`};}
+  else if(modo==='custom'){
+    const ini=(document.getElementById('eqf-ini')||{}).value,fim=(document.getElementById('eqf-fim')||{}).value;
+    if(!ini||!fim||ini>fim){alert('Escolha uma data inicial anterior à data final.');renderEquipesPage();return;}
+    equipesFiltro={inicio:ini,fim};
+  }
+  renderEquipesPage();
+}
 function setPeriodoEquipes(){
   if(currentUser!=='ADMIN')return;
   const ini=(document.getElementById('eq-ini')||{}).value,fim=(document.getElementById('eq-fim')||{}).value;
   if(!ini||!fim||ini>fim){alert('Escolha uma data inicial anterior à data final.');renderEquipesPage();return;}
   equipesPeriodo={inicio:ini,fim};
+  equipesFiltro=null; // volta a mostrar o período oficial recém-definido
   salvarEquipes(getEquipes());
 }
 function salvarEquipes(lista){
@@ -3478,15 +3498,17 @@ function renderEquipesPage(){
   const el=document.getElementById('pg-equipes');if(!el)return;
   const admin=currentUser==='ADMIN';
   const per=getPeriodoEquipes();
+  const fil=getFiltroEquipes();
+  const ehDisputa=!equipesFiltro;
+  const hj=hojeISO();
+  const btnF=(modo,txt,ativo)=>`<button onclick="setFiltroEquipes('${modo}')" style="font-size:11.5px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;border:1px solid ${ativo?'var(--green-border)':'var(--border)'};background:${ativo?'var(--green-bg)':'var(--bg3)'};color:${ativo?'var(--green)':'var(--text2)'};font-weight:${ativo?700:500}">${txt}</button>`;
   const elPer=document.getElementById('equipes-periodo');
-  if(elPer) elPer.innerHTML=admin
-    ?`De <input id="eq-ini" type="date" value="${per.inicio}" onchange="setPeriodoEquipes()" style="width:auto;padding:4px 6px;font-size:12px"> até <input id="eq-fim" type="date" value="${per.fim}" onchange="setPeriodoEquipes()" style="width:auto;padding:4px 6px;font-size:12px">`
-    :`Período: <b style="color:var(--text)">${fmtDateBR(per.inicio)} a ${fmtDateBR(per.fim)}</b>`;
+  if(elPer) elPer.innerHTML=`<span>Disputa: <b style="color:var(--text)">${fmtDateBR(per.inicio)} a ${fmtDateBR(per.fim)}</b></span>`;
   const equipes=getEquipes();
   const pessoas=pessoasEquipe();
   const nomePessoa=k=>(pessoas.find(p=>p.key===k)||{}).label||nomeVendedora(k)||k;
   const fmt=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const listaMes=pagos.filter(p=>p.data&&p.data>=per.inicio&&p.data<=per.fim); // acumulado no período (ex.: 01/11 a 31/12)
+  const listaMes=pagos.filter(p=>p.data&&p.data>=fil.inicio&&p.data<=fil.fim); // acumulado no período filtrado (padrão: período oficial da disputa)
   const totalMes=listaMes.reduce((s,p)=>s+(p.valor||0),0);
   // de quem é cada chave de fechamento → equipe
   const usadas=new Set();
@@ -3530,7 +3552,18 @@ function renderEquipesPage(){
       <span style="font-size:13px;font-weight:700;color:var(--text2)">Sem equipe</span>
       <span style="font-size:12px;color:var(--text2)">${semEquipe.length} venda${semEquipe.length!==1?'s':''} · <b style="color:var(--text)">${fmt(fatSem)}</b> <span style="color:var(--text3)">(quem fechou não está em nenhuma equipe, ou não foi informado)</span></span>
     </div>`:'';
-  const resumo=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">Faturamento acumulado de ${fmtDateBR(per.inicio)} a ${fmtDateBR(per.fim)}: <b style="color:var(--text)">${fmt(totalMes)}</b> · ${listaMes.length} venda${listaMes.length!==1?'s':''}. Cada venda conta para a equipe de quem <b>fechou</b>.</div>`;
+  const filtroHtml=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.75rem 1rem;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--text3);margin-right:2px">📅 Analisar:</span>
+    ${btnF('disputa','Período da disputa',ehDisputa)}
+    ${btnF('hoje','Hoje',!ehDisputa&&fil.inicio===hj&&fil.fim===hj)}
+    ${btnF('mes','Este mês',!ehDisputa&&fil.inicio===hj.slice(0,7)+'-01'&&fil.fim===hj)}
+    ${btnF('mespassado','Mês passado',false)}
+    <span style="font-size:12px;color:var(--text3);margin-left:6px">De</span>
+    <input id="eqf-ini" type="date" value="${fil.inicio}" onchange="setFiltroEquipes('custom')" style="width:auto;padding:4px 6px;font-size:12px">
+    <span style="font-size:12px;color:var(--text3)">até</span>
+    <input id="eqf-fim" type="date" value="${fil.fim}" onchange="setFiltroEquipes('custom')" style="width:auto;padding:4px 6px;font-size:12px">
+  </div>`;
+  const resumo=filtroHtml+`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">Faturamento acumulado de ${fmtDateBR(fil.inicio)} a ${fmtDateBR(fil.fim)}: <b style="color:var(--text)">${fmt(totalMes)}</b> · ${listaMes.length} venda${listaMes.length!==1?'s':''}. Cada venda conta para a equipe de quem <b>fechou</b>.</div>`;
   let montar='';
   if(admin){
     montar=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:6px">
@@ -3544,7 +3577,13 @@ function renderEquipesPage(){
           <div style="display:flex;gap:6px;flex-wrap:wrap">${pessoas.map(p=>{const dentro=(e.membros||[]).includes(p.key);const outra=!dentro&&equipes.find(o=>(o.membros||[]).includes(p.key));
             return`<span onclick="alternarMembroEquipe('${e.id}','${p.key}')" style="font-size:12px;padding:5px 11px;border-radius:8px;cursor:pointer;border:1px solid ${dentro?e.cor:'var(--border)'};background:${dentro?corBgSuave(e.cor):'var(--bg3)'};color:${dentro?e.cor:'var(--text2)'};font-weight:${dentro?700:500}">${dentro?'✓ ':''}${escHtml(p.label)}${outra?` <span style="font-size:10px;color:var(--text3)">(${escHtml(outra.nome)})</span>`:''}</span>`;}).join('')}</div>
         </div>`).join('')}
-      <button class="btn-edit" style="font-size:12px;padding:6px 12px" onclick="novaEquipe()">+ Nova equipe</button>`:''}
+      <button class="btn-edit" style="font-size:12px;padding:6px 12px" onclick="novaEquipe()">+ Nova equipe</button>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <b style="color:var(--text)">Período oficial da disputa</b> (vale para todos):
+        de <input id="eq-ini" type="date" value="${per.inicio}" style="width:auto;padding:4px 6px;font-size:12px">
+        até <input id="eq-fim" type="date" value="${per.fim}" style="width:auto;padding:4px 6px;font-size:12px">
+        <button class="btn-edit" style="font-size:12px;padding:5px 10px" onclick="setPeriodoEquipes()">Salvar período</button>
+      </div>`:''}
     </div>`;
   }
   el.innerHTML=resumo+cards+semHtml+montar;
