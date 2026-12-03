@@ -3480,6 +3480,24 @@ function alternarMembroEquipe(eqId,key){
   if(!jaEsta) alvo.membros.push(key);
   salvarEquipes(lista);
 }
+// meta da equipe (R$) para o período da disputa; vazio/0 = sem meta
+function lerValorBR(txt){
+  let t=String(txt||'').replace(/[R$\s]/g,'');
+  if(t.includes(',')) t=t.replace(/\./g,'').replace(',','.');
+  const v=parseFloat(t);return isFinite(v)&&v>0?Math.round(v*100)/100:0;
+}
+function definirMetaEquipe(eqId,valorTxt){
+  if(currentUser!=='ADMIN')return;
+  const lista=getEquipes().map(e=>({...e}));
+  const e=lista.find(x=>x.id===eqId);if(!e)return;
+  let txt=valorTxt;
+  if(txt===undefined){
+    txt=prompt(`Meta da equipe "${e.nome}" para o período da disputa (R$). Deixe vazio para tirar a meta:`,e.meta?String(e.meta).replace('.',','):'');
+    if(txt===null)return;
+  }
+  e.meta=lerValorBR(txt);
+  salvarEquipes(lista);
+}
 function renomearEquipe(eqId){
   if(currentUser!=='ADMIN')return;
   const lista=getEquipes().map(e=>({...e}));
@@ -3539,19 +3557,25 @@ function renderEquipesPage(){
   const cards=dados.map((d,i)=>{
     const pct=totalMes>0?Math.round(d.fat/totalMes*100):0;
     const ticket=d.qtd?d.fat/d.qtd:0;
+    const meta=d.meta||0;
+    const pctMeta=meta>0?Math.floor(d.fat/meta*100):0;
     return`<div style="background:var(--bg2);border:1px solid ${d.cor}55;border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:20px">${d.fat>0?(medalhas[i]||''):''}</span>
           <span style="font-size:16px;font-weight:800;color:${d.cor}">${escHtml(d.nome)}</span>
-          ${admin?`<span onclick="renomearEquipe('${d.id}')" title="Renomear" style="font-size:11px;color:var(--text3);cursor:pointer">✏️</span><span onclick="excluirEquipe('${d.id}')" title="Excluir equipe" style="font-size:11px;color:var(--text3);cursor:pointer">🗑️</span>`:''}
+          ${admin?`<span onclick="definirMetaEquipe('${d.id}')" title="Editar meta" style="font-size:11px;color:var(--text3);cursor:pointer">🎯</span><span onclick="renomearEquipe('${d.id}')" title="Renomear" style="font-size:11px;color:var(--text3);cursor:pointer">✏️</span><span onclick="excluirEquipe('${d.id}')" title="Excluir equipe" style="font-size:11px;color:var(--text3);cursor:pointer">🗑️</span>`:''}
         </div>
         <div style="text-align:right">
           <div style="font-size:22px;font-weight:800;color:${d.cor}">${fmt(d.fat)}</div>
           <div style="font-size:11px;color:var(--text2)">${d.qtd} venda${d.qtd!==1?'s':''} · ticket médio ${fmt(ticket)} · ${pct}% do período</div>
         </div>
       </div>
-      <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${Math.round(d.fat/maxFat*100)}%;background:${d.cor};border-radius:4px"></div></div>
+      ${meta>0?`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:5px">
+          <span style="color:var(--text2)">🎯 Meta: <b style="color:var(--text)">${fmt(meta)}</b>${pctMeta>=100?' <b style="color:var(--green)">· batida! 🎉</b>':` · faltam <b style="color:var(--text)">${fmt(meta-d.fat)}</b>`}</span>
+          <b style="color:${pctMeta>=100?'var(--green)':d.cor};font-size:13px">${pctMeta}%</b>
+        </div>`:(admin?`<div style="font-size:11.5px;color:var(--text3);margin-bottom:5px">Sem meta definida — <span onclick="definirMetaEquipe('${d.id}')" style="color:var(--green);cursor:pointer;font-weight:600">definir meta</span></div>`:'')}
+      <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${meta>0?Math.min(100,pctMeta):Math.round(d.fat/maxFat*100)}%;background:${meta>0&&pctMeta>=100?'var(--green)':d.cor};border-radius:4px"></div></div>
       ${d.membrosDados.length?d.membrosDados.map(m=>`<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-top:1px solid var(--border)">
           <span style="color:var(--text)">${escHtml(m.label)}</span>
           <span style="color:var(--text2)">${m.qtd} venda${m.qtd!==1?'s':''} · <b style="color:var(--text)">${fmt(m.fat)}</b></span>
@@ -3589,7 +3613,11 @@ function renderEquipesPage(){
       </div>
       ${equipeMontando?`<div style="font-size:11.5px;color:var(--text3);margin:8px 0 10px">Clique no nome para colocar a pessoa na equipe (ela sai da equipe anterior). Clique de novo para tirar.</div>
       ${equipes.map(e=>`<div style="margin-bottom:12px">
-          <div style="font-size:12px;font-weight:700;color:${e.cor};margin-bottom:6px">${escHtml(e.nome)}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:12px;font-weight:700;color:${e.cor}">${escHtml(e.nome)}</span>
+            <span style="font-size:11.5px;color:var(--text3)">🎯 Meta R$</span>
+            <input type="text" inputmode="decimal" value="${e.meta?String(e.meta).replace('.',','):''}" placeholder="ex: 50.000" onchange="definirMetaEquipe('${e.id}',this.value)" style="width:120px;padding:4px 8px;font-size:12px">
+          </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">${pessoas.map(p=>{const dentro=(e.membros||[]).includes(p.key);const outra=!dentro&&equipes.find(o=>(o.membros||[]).includes(p.key));
             return`<span onclick="alternarMembroEquipe('${e.id}','${p.key}')" style="font-size:12px;padding:5px 11px;border-radius:8px;cursor:pointer;border:1px solid ${dentro?e.cor:'var(--border)'};background:${dentro?corBgSuave(e.cor):'var(--bg3)'};color:${dentro?e.cor:'var(--text2)'};font-weight:${dentro?700:500}">${dentro?'✓ ':''}${escHtml(p.label)}${outra?` <span style="font-size:10px;color:var(--text3)">(${escHtml(outra.nome)})</span>`:''}</span>`;}).join('')}</div>
         </div>`).join('')}
