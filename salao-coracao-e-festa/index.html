@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salão Coração e Festa</title>
+<style>
+:root{
+  --preto:#0d0d0d; --preto2:#171717; --preto3:#222; --linha:#333;
+  --ouro:#d4af37; --ouro2:#f1d27a; --ourosuave:rgba(212,175,55,.14);
+  --texto:#f3efe4; --cinza:#a8a294; --verde:#5fbf7f; --vermelho:#e06666; --laranja:#e0a84a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--preto);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.4}
+header{background:linear-gradient(180deg,#000,#141414);border-bottom:2px solid var(--ouro);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:26px;color:var(--ouro);letter-spacing:.5px}
+.logo small{display:block;font-family:system-ui,sans-serif;font-size:13px;color:var(--cinza);letter-spacing:2px;text-transform:uppercase}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{background:transparent;border:1px solid var(--linha);color:var(--texto);padding:10px 14px;border-radius:10px;font-size:16px;cursor:pointer}
+nav button.ativo{background:var(--ouro);color:#000;border-color:var(--ouro);font-weight:700}
+main{max-width:1150px;margin:0 auto;padding:18px}
+h2{font-family:Georgia,serif;color:var(--ouro);font-weight:normal;margin:6px 0 16px;font-size:26px}
+h3{color:var(--ouro2);margin:0 0 10px;font-size:18px}
+.aba{display:none}.aba.ativa{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px}
+.card .rot{color:var(--cinza);font-size:14px}
+.card .val{font-size:26px;font-weight:700;color:var(--ouro);margin-top:4px}
+.card .sub{color:var(--cinza);font-size:13px;margin-top:2px}
+.painel{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px;margin-bottom:18px}
+.btn{background:var(--ouro);color:#000;border:none;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--ouro2)}
+.btn.sec{background:transparent;color:var(--ouro);border:1px solid var(--ouro)}
+.btn.perigo{background:transparent;color:var(--vermelho);border:1px solid var(--vermelho)}
+.btn.peq{padding:7px 12px;font-size:14px}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.espaco{flex:1}
+input,select,textarea{background:var(--preto3);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ouro)}
+label{display:block;font-size:14px;color:var(--cinza);margin-bottom:4px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.campo{margin-bottom:4px}
+/* calendário */
+.cal-topo{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cal-topo .mes{font-family:Georgia,serif;font-size:24px;color:var(--ouro);min-width:220px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dsem{text-align:center;color:var(--cinza);font-size:13px;padding:4px 0;text-transform:uppercase}
+.dia{min-height:86px;background:var(--preto2);border:1px solid var(--linha);border-radius:10px;padding:6px;cursor:pointer;position:relative;overflow:hidden}
+.dia:hover{border-color:var(--ouro)}
+.dia .n{font-weight:700;font-size:15px}
+.dia.vazio{background:transparent;border:none;cursor:default}
+.dia.hoje{outline:2px solid var(--ouro2)}
+.dia.passado{opacity:.5}
+.dia.reservado{background:linear-gradient(160deg,#3a2f0c,#1d1806);border-color:var(--ouro)}
+.dia.pre{background:repeating-linear-gradient(135deg,#2a2410,#2a2410 8px,#1c1a12 8px,#1c1a12 16px);border-color:var(--laranja)}
+.dia .ev{font-size:12px;color:var(--ouro2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dia .livre{font-size:11px;color:var(--verde);margin-top:3px}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--cinza);margin-top:12px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.q{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid var(--linha)}
+/* ano */
+.ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mini{background:var(--preto2);border:1px solid var(--linha);border-radius:12px;padding:10px;cursor:pointer}
+.mini:hover{border-color:var(--ouro)}
+.mini .t{display:flex;justify-content:space-between;color:var(--ouro);font-family:Georgia,serif;font-size:18px;margin-bottom:6px}
+.mini .t span{font-family:system-ui;font-size:12px;color:var(--cinza)}
+.mini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px;text-align:center}
+.mini .g div{padding:3px 0;border-radius:4px}
+.mini .g .r{background:var(--ouro);color:#000;font-weight:700}
+.mini .g .p{background:var(--laranja);color:#000}
+/* listas */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--cinza);font-weight:normal;font-size:13px;text-transform:uppercase;border-bottom:1px solid var(--linha);padding:8px 6px}
+td{border-bottom:1px solid #262626;padding:10px 6px;vertical-align:top}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
+.selo{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.s-confirmada{background:var(--ourosuave);color:var(--ouro);border:1px solid var(--ouro)}
+.s-pre{background:rgba(224,168,74,.12);color:var(--laranja);border:1px solid var(--laranja)}
+.s-cancelada{background:rgba(224,102,102,.1);color:var(--vermelho);border:1px solid var(--vermelho)}
+.s-pago{color:var(--verde)}.s-falta{color:var(--laranja)}
+.vazio-msg{color:var(--cinza);text-align:center;padding:20px}
+.tabela-rolagem{overflow-x:auto}
+/* modal */
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto;z-index:50}
+.fundo.aberto{display:flex}
+.modal{background:var(--preto2);border:1px solid var(--ouro);border-radius:16px;padding:20px;width:100%;max-width:720px}
+.modal h2{margin-top:0}
+.pags{margin-top:10px}
+.pag{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #262626;flex-wrap:wrap}
+.resumo-pag{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:15px}
+.resumo-pag b{color:var(--ouro)}
+.aviso{background:rgba(224,168,74,.12);border:1px solid var(--laranja);color:var(--laranja);padding:10px;border-radius:10px;margin:10px 0;font-size:15px}
+.barra{height:12px;background:var(--preto3);border-radius:6px;overflow:hidden;margin-top:4px}
+.barra div{height:100%;background:linear-gradient(90deg,var(--ouro),var(--ouro2))}
+.meses-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mf{background:var(--preto3);border:1px solid var(--linha);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
+.mf.sel{border-color:var(--ouro)}
+.mf b{color:var(--ouro);display:block;font-size:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ouro);color:#000;padding:12px 20px;border-radius:10px;font-weight:700;display:none;z-index:60}
+@media(max-width:640px){
+  body{font-size:16px}
+  nav{margin-left:0;width:100%}
+  nav button{flex:1;padding:10px 6px;font-size:14px}
+  .dia{min-height:58px;padding:4px}
+  .dia .ev{font-size:10px}
+  .dia .livre{display:none}
+  .cal-topo .mes{min-width:0;flex:1;font-size:19px;white-space:nowrap}
+  .card .val{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">♥ Salão Coração e Festa<small>Controle de reservas e financeiro</small></div>
+  <nav id="nav">
+    <button data-aba="inicio" class="ativo">🏠 Início</button>
+    <button data-aba="agenda">📅 Agenda</button>
+    <button data-aba="reservas">📋 Reservas</button>
+    <button data-aba="financeiro">💰 Financeiro</button>
+    <button data-aba="backup">💾 Cópia</button>
+  </nav>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="aba ativa" id="aba-inicio">
+    <div class="linha"><h2 id="ini-titulo">Resumo do mês</h2><div class="espaco"></div>
+      <button class="btn" onclick="novaReserva()">+ Nova reserva</button></div>
+    <div class="cards" id="ini-cards"></div>
+    <div class="painel">
+      <h3>Próximas festas</h3>
+      <div id="ini-proximas"></div>
+    </div>
+    <div class="painel">
+      <h3>Clientes que ainda devem pagamento</h3>
+      <div id="ini-devendo"></div>
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="aba" id="aba-agenda">
+    <div class="cal-topo">
+      <button class="btn sec" onclick="mudarMes(-1)">◀</button>
+      <div class="mes" id="cal-mes"></div>
+      <button class="btn sec" onclick="mudarMes(1)">▶</button>
+      <div class="espaco"></div>
+      <button class="btn sec peq" id="btn-vista" onclick="trocarVista()">Ver o ano inteiro</button>
+      <button class="btn peq" onclick="novaReserva()">+ Nova reserva</button>
+    </div>
+    <div id="cal-resumo" style="color:var(--cinza);margin-bottom:10px"></div>
+    <div id="cal-area"></div>
+    <div class="legenda">
+      <span><i class="q" style="background:var(--preto2)"></i> Livre</span>
+      <span><i class="q" style="background:#3a2f0c;border-color:var(--ouro)"></i> Reservado</span>
+      <span><i class="q" style="background:#2a2410;border-color:var(--laranja)"></i> Pré-reserva (aguardando sinal)</span>
+    </div>
+    <p style="color:var(--cinza);font-size:14px">Toque num dia livre para reservar. Toque num dia reservado para ver os detalhes.</p>
+  </section>
+
+  <!-- RESERVAS -->
+  <section class="aba" id="aba-reservas">
+    <div class="linha"><h2>Reservas</h2><div class="espaco"></div>
+      <button class="btn" onclick="novaReserva()">+ Nova reserva</button></div>
+    <div class="painel">
+      <div class="grade">
+        <div><label>Buscar (nome, telefone, tipo de festa)</label><input id="res-busca" oninput="renderReservas()" placeholder="Digite para buscar..."></div>
+        <div><label>Mês da festa</label><select id="res-mes" onchange="renderReservas()"></select></div>
+        <div><label>Situação</label><select id="res-status" onchange="renderReservas()">
+          <option value="">Todas (menos canceladas)</option>
+          <option value="confirmada">Confirmadas</option>
+          <option value="pre">Pré-reservas</option>
+          <option value="devendo">Com pagamento pendente</option>
+          <option value="cancelada">Canceladas</option>
+          <option value="todas">Todas mesmo</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="painel tabela-rolagem" id="res-lista"></div>
+  </section>
+
+  <!-- FINANCEIRO -->
+  <section class="aba" id="aba-financeiro">
+    <div class="linha"><h2>Financeiro</h2><div class="espaco"></div>
+      <select id="fin-ano" onchange="renderFinanceiro()" style="width:auto"></select>
+      <button class="btn sec" onclick="novaDespesa()">+ Lançar despesa</button></div>
+    <div class="painel">
+      <h3>Escolha o mês</h3>
+      <div class="meses-fin" id="fin-meses"></div>
+    </div>
+    <div class="cards" id="fin-cards"></div>
+    <div class="painel tabela-rolagem">
+      <h3>Reservas vendidas no mês <span style="color:var(--cinza);font-size:13px;font-weight:normal">(pela data em que fechou a venda)</span></h3>
+      <div id="fin-vendas"></div>
+    </div>
+    <div class="painel tabela-rolagem">
+      <h3>Dinheiro que entrou no mês</h3>
+      <div id="fin-entradas"></div>
+    </div>
+    <div class="painel tabela-rolagem">
+      <h3>Despesas do mês</h3>
+      <div id="fin-despesas"></div>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section class="aba" id="aba-backup">
+    <h2>Cópia de segurança</h2>
+    <div class="painel">
+      <p>Os dados ficam guardados <b>neste aparelho, neste navegador</b>. Para não perder nada, salve uma cópia de vez em quando (uma vez por semana, por exemplo) e guarde no WhatsApp, e-mail ou Google Drive.</p>
+      <div class="linha">
+        <button class="btn" onclick="exportar()">⬇ Baixar cópia dos dados</button>
+        <label class="btn sec" style="margin:0;color:var(--ouro)">⬆ Recuperar de uma cópia
+          <input type="file" accept=".json,application/json" style="display:none" onchange="importar(event)"></label>
+      </div>
+      <p style="color:var(--cinza);font-size:14px" id="bk-info"></p>
+    </div>
+    <div class="painel">
+      <h3>Configurações</h3>
+      <div class="grade">
+        <div><label>Valor padrão do aluguel (R$)</label><input id="cfg-valor" type="number" step="0.01" onchange="salvarCfg()"></div>
+        <div><label>Horário padrão de início</label><input id="cfg-ini" type="time" onchange="salvarCfg()"></div>
+        <div><label>Horário padrão de término</label><input id="cfg-fim" type="time" onchange="salvarCfg()"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL RESERVA -->
+<div class="fundo" id="m-reserva">
+  <div class="modal">
+    <h2 id="mr-titulo">Nova reserva</h2>
+    <div id="mr-aviso"></div>
+    <div class="grade">
+      <div class="campo"><label>Nome do cliente *</label><input id="r-cliente"></div>
+      <div class="campo"><label>Telefone / WhatsApp</label><input id="r-telefone" inputmode="tel"></div>
+      <div class="campo"><label>Data da festa *</label><input id="r-data" type="date" onchange="checarConflito()"></div>
+      <div class="campo"><label>Tipo de festa</label><select id="r-tipo">
+        <option>Aniversário</option><option>Aniversário infantil</option><option>Casamento</option><option>15 anos</option>
+        <option>Chá de bebê</option><option>Chá revelação</option><option>Batizado</option><option>Formatura</option>
+        <option>Confraternização</option><option>Evento de empresa</option><option>Outro</option></select></div>
+      <div class="campo"><label>Começa às</label><input id="r-hini" type="time"></div>
+      <div class="campo"><label>Termina às</label><input id="r-hfim" type="time"></div>
+      <div class="campo"><label>Nº de convidados</label><input id="r-convidados" type="number" min="0"></div>
+      <div class="campo"><label>Valor total do aluguel (R$) *</label><input id="r-valor" type="number" step="0.01" min="0" oninput="atualizarResumoPag()"></div>
+      <div class="campo"><label>Data em que fechou a venda</label><input id="r-venda" type="date"></div>
+      <div class="campo"><label>Situação</label><select id="r-status">
+        <option value="confirmada">Confirmada</option>
+        <option value="pre">Pré-reserva (ainda sem sinal)</option>
+        <option value="cancelada">Cancelada</option></select></div>
+    </div>
+    <div class="campo" style="margin-top:10px"><label>Observações (o que está incluso, decoração, combinados...)</label><textarea id="r-obs" rows="3"></textarea></div>
+
+    <div class="painel" style="margin-top:14px;background:var(--preto)">
+      <h3>Pagamentos recebidos</h3>
+      <div class="resumo-pag" id="mr-resumo"></div>
+      <div id="mr-pags" class="pags"></div>
+      <div class="grade" style="margin-top:10px">
+        <div><label>Data</label><input id="p-data" type="date"></div>
+        <div><label>Valor (R$)</label><input id="p-valor" type="number" step="0.01" min="0"></div>
+        <div><label>Forma</label><select id="p-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option><option>Boleto</option></select></div>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <button class="btn sec peq" onclick="addPagamento()">+ Registrar pagamento</button>
+        <button class="btn sec peq" onclick="pagarRestante()">Quitar o que falta</button>
+      </div>
+    </div>
+
+    <div class="linha" style="margin-top:16px">
+      <button class="btn perigo" id="mr-excluir" onclick="excluirReserva()">Excluir</button>
+      <a class="btn sec" id="mr-zap" target="_blank" style="text-decoration:none">WhatsApp</a>
+      <div class="espaco"></div>
+      <button class="btn sec" onclick="fechar('m-reserva')">Fechar</button>
+      <button class="btn" onclick="salvarReserva()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIA (vários eventos) -->
+<div class="fundo" id="m-dia">
+  <div class="modal">
+    <h2 id="md-titulo"></h2>
+    <div id="md-lista"></div>
+    <div class="linha" style="margin-top:14px"><div class="espaco"></div>
+      <button class="btn sec" onclick="fechar('m-dia')">Fechar</button>
+      <button class="btn" id="md-nova">+ Outra reserva neste dia</button></div>
+  </div>
+</div>
+
+<!-- MODAL DESPESA -->
+<div class="fundo" id="m-despesa">
+  <div class="modal" style="max-width:520px">
+    <h2 id="mdp-titulo">Lançar despesa</h2>
+    <div class="grade">
+      <div><label>Data</label><input id="d-data" type="date"></div>
+      <div><label>Valor (R$)</label><input id="d-valor" type="number" step="0.01" min="0"></div>
+    </div>
+    <div style="margin-top:10px"><label>Descrição</label><input id="d-desc" placeholder="Ex.: conta de luz, limpeza, manutenção"></div>
+    <div style="margin-top:10px"><label>Categoria</label><select id="d-cat">
+      <option>Água / Luz / Gás</option><option>Limpeza</option><option>Manutenção</option><option>Funcionários</option>
+      <option>Impostos / Taxas</option><option>Compras / Material</option><option>Devolução a cliente</option><option>Outros</option></select></div>
+    <div class="linha" style="margin-top:16px">
+      <button class="btn perigo" id="d-excluir" onclick="excluirDespesa()">Excluir</button>
+      <div class="espaco"></div>
+      <button class="btn sec" onclick="fechar('m-despesa')">Fechar</button>
+      <button class="btn" onclick="salvarDespesa()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== DADOS ======
+const CHAVE = 'salao_coracao_festa_v1';
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DSEM = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+let db = carregar();
+function carregar(){
+  try{ const d = JSON.parse(localStorage.getItem(CHAVE)); if(d && d.reservas) return d; }catch(e){}
+  return {reservas:[], despesas:[], cfg:{valor:'', hini:'14:00', hfim:'22:00'}, ultimoBackup:null};
+}
+function gravar(){ localStorage.setItem(CHAVE, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// ====== UTIL ======
+const hojeStr = () => { const d=new Date(); return ymd(d.getFullYear(), d.getMonth(), d.getDate()); };
+function ymd(a,m,d){ return a+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function brl(v){ return (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function dataBR(s){ if(!s) return '—'; const [a,m,d]=s.split('-'); return d+'/'+m+'/'+a; }
+function dataLonga(s){ const [a,m,d]=s.split('-').map(Number); const dt=new Date(a,m-1,d); return DSEM[dt.getDay()]+', '+d+' de '+MESES[m-1]+' de '+a; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sem(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+function pago(r){ return (r.pagamentos||[]).reduce((s,p)=>s+(Number(p.valor)||0),0); }
+function falta(r){ return Math.max(0,(Number(r.valor)||0)-pago(r)); }
+function ativas(){ return db.reservas.filter(r=>r.status!=='cancelada'); }
+function reservasDoDia(s){ return ativas().filter(r=>r.data===s); }
+function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2200); }
+const STATUS = {confirmada:'Confirmada', pre:'Pré-reserva', cancelada:'Cancelada'};
+function seloStatus(r){ return `<span class="selo s-${r.status}">${STATUS[r.status]}</span>`; }
+function seloPag(r){ const f=falta(r); return f<=0 ? '<span class="s-pago">✔ Pago</span>' : `<span class="s-falta">Falta ${brl(f)}</span>`; }
+function zap(tel){ const n=String(tel||'').replace(/\D/g,''); if(!n) return ''; return 'https://wa.me/'+(n.length<=11?'55'+n:n); }
+
+// ====== NAVEGAÇÃO ======
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>abrirAba(b.dataset.aba));
+function abrirAba(a){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.aba===a));
+  document.querySelectorAll('.aba').forEach(s=>s.classList.toggle('ativa',s.id==='aba-'+a));
+  renderTudo();
+  window.scrollTo(0,0);
+}
+function renderTudo(){ renderInicio(); renderAgenda(); renderReservas(); renderFinanceiro(); renderBackup(); }
+
+// ====== INÍCIO ======
+function renderInicio(){
+  const d=new Date(), a=d.getFullYear(), m=d.getMonth(), pref=ymd(a,m,1).slice(0,7);
+  document.getElementById('ini-titulo').textContent='Resumo de '+MESES[m]+' de '+a;
+  const vendidas=ativas().filter(r=>(r.dataVenda||'').startsWith(pref));
+  const recebido=db.reservas.flatMap(r=>r.pagamentos||[]).filter(p=>(p.data||'').startsWith(pref)).reduce((s,p)=>s+(+p.valor||0),0);
+  const desp=db.despesas.filter(x=>(x.data||'').startsWith(pref)).reduce((s,x)=>s+(+x.valor||0),0);
+  const aReceber=ativas().reduce((s,r)=>s+falta(r),0);
+  const festasMes=ativas().filter(r=>r.data.startsWith(pref)).length;
+  const prox=ativas().filter(r=>r.data>=hojeStr()).sort((x,y)=>x.data.localeCompare(y.data));
+  const anoQ=a<2027?2027:a;
+  const anoCount=new Set(ativas().filter(r=>r.data.startsWith(anoQ+'')).map(r=>r.data)).size;
+  document.getElementById('ini-cards').innerHTML=`
+    <div class="card"><div class="rot">Vendido este mês</div><div class="val">${brl(vendidas.reduce((s,r)=>s+(+r.valor||0),0))}</div><div class="sub">${vendidas.length} reserva(s) fechada(s)</div></div>
+    <div class="card"><div class="rot">Dinheiro que entrou este mês</div><div class="val">${brl(recebido)}</div><div class="sub">Despesas: ${brl(desp)} · Sobra: ${brl(recebido-desp)}</div></div>
+    <div class="card"><div class="rot">Ainda a receber (todas as reservas)</div><div class="val">${brl(aReceber)}</div><div class="sub">de clientes com festa marcada</div></div>
+    <div class="card"><div class="rot">Festas neste mês</div><div class="val">${festasMes}</div><div class="sub">Datas ocupadas em ${anoQ}: ${anoCount}</div></div>`;
+  document.getElementById('ini-proximas').innerHTML = prox.length ? tabelaReservas(prox.slice(0,8)) : '<div class="vazio-msg">Nenhuma festa marcada ainda. Toque em “+ Nova reserva”.</div>';
+  const dev=ativas().filter(r=>falta(r)>0).sort((x,y)=>x.data.localeCompare(y.data));
+  document.getElementById('ini-devendo').innerHTML = dev.length ? tabelaReservas(dev) : '<div class="vazio-msg">Ninguém devendo. 👏</div>';
+}
+
+function tabelaReservas(lista){
+  return `<table><thead><tr><th>Data da festa</th><th>Cliente</th><th>Festa</th><th>Valor</th><th>Pagamento</th><th>Situação</th></tr></thead><tbody>`+
+    lista.map(r=>`<tr class="clic" onclick="editarReserva('${r.id}')">
+      <td><b>${dataBR(r.data)}</b><br><span style="color:var(--cinza);font-size:13px">${DSEM[new Date(r.data+'T12:00').getDay()]} ${r.hini||''}${r.hfim?' – '+r.hfim:''}</span></td>
+      <td>${esc(r.cliente)}<br><span style="color:var(--cinza);font-size:13px">${esc(r.telefone)}</span></td>
+      <td>${esc(r.tipo)}${r.convidados?'<br><span style="color:var(--cinza);font-size:13px">'+r.convidados+' convidados</span>':''}</td>
+      <td>${brl(r.valor)}</td><td>${seloPag(r)}</td><td>${seloStatus(r)}</td></tr>`).join('')+'</tbody></table>';
+}
+
+// ====== AGENDA ======
+let calA, calM, vistaAno=false;
+(function(){ const d=new Date(); calA=d.getFullYear(); calM=d.getMonth(); if(calA<2027){ calA=2027; calM=0; } })();
+function mudarMes(n){
+  if(vistaAno){ calA+=n; } else { calM+=n; if(calM<0){calM=11;calA--;} if(calM>11){calM=0;calA++;} }
+  renderAgenda();
+}
+function trocarVista(){ vistaAno=!vistaAno; renderAgenda(); }
+function renderAgenda(){
+  document.getElementById('btn-vista').textContent = vistaAno ? 'Ver um mês' : 'Ver o ano inteiro';
+  const hoje=hojeStr();
+  if(vistaAno){
+    document.getElementById('cal-mes').textContent='Ano de '+calA;
+    const res=ativas().filter(r=>r.data.startsWith(calA+''));
+    const ocup=new Set(res.map(r=>r.data));
+    document.getElementById('cal-resumo').textContent=`${ocup.size} data(s) ocupada(s) em ${calA} · ${res.length} festa(s) · ${brl(res.reduce((s,r)=>s+(+r.valor||0),0))} em reservas`;
+    let h='<div class="ano">';
+    for(let m=0;m<12;m++){
+      const nd=new Date(calA,m+1,0).getDate(), ini=new Date(calA,m,1).getDay();
+      let cnt=0, g=DSEM.map(x=>`<div style="color:var(--cinza)">${x[0]}</div>`).join('');
+      for(let i=0;i<ini;i++) g+='<div></div>';
+      for(let d=1;d<=nd;d++){
+        const rs=reservasDoDia(ymd(calA,m,d));
+        if(rs.length) cnt++;
+        const cl=rs.length?(rs.every(r=>r.status==='pre')?'p':'r'):'';
+        g+=`<div class="${cl}">${d}</div>`;
+      }
+      h+=`<div class="mini" onclick="vistaAno=false;calM=${m};renderAgenda()"><div class="t">${MESES[m]}<span>${cnt} ocupada(s) · ${nd-cnt} livre(s)</span></div><div class="g">${g}</div></div>`;
+    }
+    document.getElementById('cal-area').innerHTML=h+'</div>';
+    return;
+  }
+  document.getElementById('cal-mes').textContent=MESES[calM]+' '+calA;
+  const nd=new Date(calA,calM+1,0).getDate(), ini=new Date(calA,calM,1).getDay();
+  let h=DSEM.map(x=>`<div class="dsem">${x}</div>`).join(''), ocup=0, fds=0, fdsLivres=[];
+  for(let i=0;i<ini;i++) h+='<div class="dia vazio"></div>';
+  for(let d=1;d<=nd;d++){
+    const s=ymd(calA,calM,d), rs=reservasDoDia(s), dw=new Date(calA,calM,d).getDay();
+    if(rs.length) ocup++;
+    if(dw===0||dw===6||dw===5){ fds++; if(!rs.length && s>=hoje) fdsLivres.push(d); }
+    let cl='dia'; if(rs.length) cl+= rs.every(r=>r.status==='pre')?' pre':' reservado';
+    if(s===hoje) cl+=' hoje'; if(s<hoje) cl+=' passado';
+    h+=`<div class="${cl}" onclick="clicarDia('${s}')"><div class="n">${d}</div>`+
+      (rs.length? rs.map(r=>`<div class="ev">${esc(r.cliente.split(' ')[0])} · ${esc(r.tipo)}</div>`).join('') : (s>=hoje?'<div class="livre">livre</div>':''))+'</div>';
+  }
+  document.getElementById('cal-area').innerHTML='<div class="cal">'+h+'</div>';
+  const valMes=ativas().filter(r=>r.data.startsWith(ymd(calA,calM,1).slice(0,7))).reduce((s,r)=>s+(+r.valor||0),0);
+  document.getElementById('cal-resumo').innerHTML=`<b style="color:var(--ouro)">${ocup}</b> dia(s) reservado(s) · <b style="color:var(--verde)">${nd-ocup}</b> livre(s) · ${brl(valMes)} em festas neste mês`+
+    (fdsLivres.length?`<br>Sextas, sábados e domingos ainda livres: ${fdsLivres.join(', ')}`:'');
+}
+function clicarDia(s){
+  const rs=reservasDoDia(s);
+  if(!rs.length) return novaReserva(s);
+  if(rs.length===1) return editarReserva(rs[0].id);
+  document.getElementById('md-titulo').textContent=dataLonga(s);
+  document.getElementById('md-lista').innerHTML=tabelaReservas(rs);
+  document.getElementById('md-nova').onclick=()=>{fechar('m-dia');novaReserva(s);};
+  abrir('m-dia');
+}
+
+// ====== RESERVAS ======
+function preencherFiltroMes(){
+  const sel=document.getElementById('res-mes'), atual=sel.value;
+  const meses=[...new Set(db.reservas.map(r=>r.data.slice(0,7)))].sort();
+  sel.innerHTML='<option value="">Todos os meses</option>'+meses.map(m=>{const [a,mm]=m.split('-');return `<option value="${m}">${MESES[+mm-1]} ${a}</option>`;}).join('');
+  sel.value=meses.includes(atual)?atual:'';
+}
+function renderReservas(){
+  preencherFiltroMes();
+  const q=sem(document.getElementById('res-busca').value), qd=q.replace(/\D/g,'');
+  const mes=document.getElementById('res-mes').value, st=document.getElementById('res-status').value;
+  let l=db.reservas.filter(r=>{
+    if(st==='todas'){} else if(st==='cancelada'){ if(r.status!=='cancelada') return false; }
+    else if(st==='devendo'){ if(r.status==='cancelada'||falta(r)<=0) return false; }
+    else if(st){ if(r.status!==st) return false; } else if(r.status==='cancelada') return false;
+    if(mes && !r.data.startsWith(mes)) return false;
+    if(q){ const t=sem(r.cliente+' '+r.tipo+' '+r.obs+' '+dataBR(r.data)); const tel=String(r.telefone||'').replace(/\D/g,'');
+      if(!t.includes(q) && !(qd && tel.includes(qd))) return false; }
+    return true;
+  }).sort((x,y)=>x.data.localeCompare(y.data));
+  const tot=l.reduce((s,r)=>s+(+r.valor||0),0), rec=l.reduce((s,r)=>s+pago(r),0);
+  document.getElementById('res-lista').innerHTML = l.length
+    ? `<div class="resumo-pag">${l.length} reserva(s) · Total <b>${brl(tot)}</b> · Recebido <b>${brl(rec)}</b> · Falta <b>${brl(tot-rec)}</b></div>`+tabelaReservas(l)
+    : '<div class="vazio-msg">Nenhuma reserva encontrada.</div>';
+}
+
+let editId=null, pagsTemp=[];
+function novaReserva(data){
+  editId=null; pagsTemp=[];
+  document.getElementById('mr-titulo').textContent='Nova reserva';
+  ['cliente','telefone','convidados','obs'].forEach(k=>document.getElementById('r-'+k).value='');
+  document.getElementById('r-data').value=data||'';
+  document.getElementById('r-tipo').value='Aniversário';
+  document.getElementById('r-hini').value=db.cfg.hini||'';
+  document.getElementById('r-hfim').value=db.cfg.hfim||'';
+  document.getElementById('r-valor').value=db.cfg.valor||'';
+  document.getElementById('r-venda').value=hojeStr();
+  document.getElementById('r-status').value='confirmada';
+  document.getElementById('mr-excluir').style.display='none';
+  prepararPagForm(); renderPags(); checarConflito(); atualizarZap('');
+  abrir('m-reserva');
+  setTimeout(()=>document.getElementById('r-cliente').focus(),50);
+}
+function editarReserva(id){
+  fechar('m-dia');
+  const r=db.reservas.find(x=>x.id===id); if(!r) return;
+  editId=id; pagsTemp=JSON.parse(JSON.stringify(r.pagamentos||[]));
+  document.getElementById('mr-titulo').textContent='Reserva de '+r.cliente;
+  const map={cliente:'cliente',telefone:'telefone',data:'data',tipo:'tipo',hini:'hini',hfim:'hfim',convidados:'convidados',valor:'valor',venda:'dataVenda',status:'status',obs:'obs'};
+  for(const k in map) document.getElementById('r-'+k).value=r[map[k]]??'';
+  document.getElementById('mr-excluir').style.display='';
+  prepararPagForm(); renderPags(); checarConflito(); atualizarZap(r.telefone);
+  abrir('m-reserva');
+}
+function atualizarZap(tel){ const a=document.getElementById('mr-zap'), u=zap(tel); a.style.display=u?'':'none'; if(u) a.href=u; }
+function checarConflito(){
+  const s=document.getElementById('r-data').value, box=document.getElementById('mr-aviso');
+  const outros=s?reservasDoDia(s).filter(r=>r.id!==editId):[];
+  box.innerHTML = outros.length ? `<div class="aviso">⚠ Atenção: este dia já tem reserva de <b>${outros.map(r=>esc(r.cliente)+' ('+(r.hini||'?')+' – '+(r.hfim||'?')+')').join(', ')}</b>.</div>` : '';
+}
+function prepararPagForm(){ document.getElementById('p-data').value=hojeStr(); document.getElementById('p-valor').value=''; }
+function renderPags(){
+  document.getElementById('mr-pags').innerHTML = pagsTemp.length
+    ? pagsTemp.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(p=>`<div class="pag"><b style="color:var(--ouro)">${brl(p.valor)}</b> <span>${dataBR(p.data)}</span> <span style="color:var(--cinza)">${esc(p.forma)}</span><div class="espaco"></div><button class="btn perigo peq" onclick="remPag('${p.id}')">remover</button></div>`).join('')
+    : '<div style="color:var(--cinza);font-size:14px">Nenhum pagamento registrado ainda.</div>';
+  atualizarResumoPag();
+}
+function atualizarResumoPag(){
+  const v=+document.getElementById('r-valor').value||0, p=pagsTemp.reduce((s,x)=>s+(+x.valor||0),0);
+  const pct=v?Math.min(100,Math.round(p/v*100)):0;
+  document.getElementById('mr-resumo').innerHTML=`<span>Total: <b>${brl(v)}</b></span><span>Pago: <b>${brl(p)}</b></span><span>Falta: <b>${brl(Math.max(0,v-p))}</b></span><div style="flex-basis:100%"><div class="barra"><div style="width:${pct}%"></div></div></div>`;
+}
+function addPagamento(){
+  const v=+document.getElementById('p-valor').value, d=document.getElementById('p-data').value;
+  if(!v||v<=0) return alert('Digite o valor do pagamento.');
+  if(!d) return alert('Escolha a data do pagamento.');
+  pagsTemp.push({id:uid(),data:d,valor:v,forma:document.getElementById('p-forma').value});
+  if(document.getElementById('r-status').value==='pre') document.getElementById('r-status').value='confirmada';
+  prepararPagForm(); renderPags();
+}
+function pagarRestante(){
+  const v=+document.getElementById('r-valor').value||0, p=pagsTemp.reduce((s,x)=>s+(+x.valor||0),0);
+  if(v-p<=0) return alert('Não falta nada a pagar.');
+  document.getElementById('p-valor').value=(v-p).toFixed(2);
+}
+function remPag(id){ if(confirm('Remover este pagamento?')){ pagsTemp=pagsTemp.filter(p=>p.id!==id); renderPags(); } }
+function salvarReserva(){
+  const g=k=>document.getElementById('r-'+k).value.trim();
+  if(!g('cliente')) return alert('Coloque o nome do cliente.');
+  if(!g('data')) return alert('Escolha a data da festa.');
+  if(g('valor')==='') return alert('Coloque o valor do aluguel.');
+  const pendente=+document.getElementById('p-valor').value;
+  if(pendente>0 && confirm('Você digitou um pagamento de '+brl(pendente)+' mas não registrou. Registrar agora?')) addPagamento();
+  const r={ id:editId||uid(), cliente:g('cliente'), telefone:g('telefone'), data:g('data'), tipo:g('tipo'), hini:g('hini'), hfim:g('hfim'),
+    convidados:g('convidados'), valor:+g('valor')||0, dataVenda:g('venda')||hojeStr(), status:g('status'), obs:g('obs'), pagamentos:pagsTemp };
+  if(editId){ const i=db.reservas.findIndex(x=>x.id===editId); db.reservas[i]={...db.reservas[i],...r}; }
+  else db.reservas.push({...r,criadoEm:new Date().toISOString()});
+  gravar(); fechar('m-reserva'); renderTudo(); toast('Reserva salva ✔');
+}
+function excluirReserva(){
+  if(!editId) return;
+  if(!confirm('Excluir esta reserva de vez? (Se a cliente desistiu, prefira mudar a situação para "Cancelada".)')) return;
+  db.reservas=db.reservas.filter(r=>r.id!==editId); gravar(); fechar('m-reserva'); renderTudo(); toast('Reserva excluída');
+}
+
+// ====== FINANCEIRO ======
+let finMes=null;
+function renderFinanceiro(){
+  const selA=document.getElementById('fin-ano');
+  const anos=new Set([new Date().getFullYear(),2027]);
+  db.reservas.forEach(r=>{anos.add(+r.data.slice(0,4)); if(r.dataVenda) anos.add(+r.dataVenda.slice(0,4)); (r.pagamentos||[]).forEach(p=>anos.add(+p.data.slice(0,4)));});
+  db.despesas.forEach(d=>anos.add(+d.data.slice(0,4)));
+  const lista=[...anos].filter(Boolean).sort();
+  const atual=+selA.value||new Date().getFullYear();
+  selA.innerHTML=lista.map(a=>`<option value="${a}">${a}</option>`).join(''); selA.value=atual;
+  const A=+selA.value;
+  if(!finMes||+finMes.slice(0,4)!==A) finMes = A===new Date().getFullYear() ? hojeStr().slice(0,7) : A+'-01';
+  const todosPags=db.reservas.flatMap(r=>(r.pagamentos||[]).map(p=>({...p,r})));
+  let h='';
+  for(let m=0;m<12;m++){
+    const pref=ymd(A,m,1).slice(0,7);
+    const vend=ativas().filter(r=>(r.dataVenda||'').startsWith(pref)).reduce((s,r)=>s+(+r.valor||0),0);
+    const ent=todosPags.filter(p=>p.data.startsWith(pref)).reduce((s,p)=>s+(+p.valor||0),0);
+    h+=`<div class="mf ${pref===finMes?'sel':''}" onclick="finMes='${pref}';renderFinanceiro()"><b>${MESES[m]}</b>Vendido ${brl(vend)}<br>Entrou ${brl(ent)}</div>`;
+  }
+  document.getElementById('fin-meses').innerHTML=h;
+  const pref=finMes, [fa,fm]=pref.split('-');
+  const vendas=ativas().filter(r=>(r.dataVenda||'').startsWith(pref)).sort((x,y)=>x.dataVenda.localeCompare(y.dataVenda));
+  const ent=todosPags.filter(p=>p.data.startsWith(pref)).sort((x,y)=>x.data.localeCompare(y.data));
+  const desp=db.despesas.filter(d=>d.data.startsWith(pref)).sort((x,y)=>x.data.localeCompare(y.data));
+  const tv=vendas.reduce((s,r)=>s+(+r.valor||0),0), te=ent.reduce((s,p)=>s+(+p.valor||0),0), td=desp.reduce((s,d)=>s+(+d.valor||0),0);
+  const anoV=ativas().filter(r=>(r.dataVenda||'').startsWith(A+'')).reduce((s,r)=>s+(+r.valor||0),0);
+  const anoE=todosPags.filter(p=>p.data.startsWith(A+'')).reduce((s,p)=>s+(+p.valor||0),0);
+  const anoD=db.despesas.filter(d=>d.data.startsWith(A+'')).reduce((s,d)=>s+(+d.valor||0),0);
+  const nome=MESES[+fm-1]+' '+fa;
+  document.getElementById('fin-cards').innerHTML=`
+    <div class="card"><div class="rot">Vendido em ${nome}</div><div class="val">${brl(tv)}</div><div class="sub">${vendas.length} reserva(s) fechada(s)</div></div>
+    <div class="card"><div class="rot">Entrou em ${nome}</div><div class="val">${brl(te)}</div><div class="sub">${ent.length} pagamento(s)</div></div>
+    <div class="card"><div class="rot">Despesas em ${nome}</div><div class="val" style="color:var(--vermelho)">${brl(td)}</div><div class="sub">${desp.length} lançamento(s)</div></div>
+    <div class="card"><div class="rot">Sobrou em ${nome}</div><div class="val" style="color:${te-td>=0?'var(--verde)':'var(--vermelho)'}">${brl(te-td)}</div><div class="sub">entrou − despesas</div></div>
+    <div class="card"><div class="rot">Ano de ${A}</div><div class="val" style="font-size:20px">${brl(anoV)}</div><div class="sub">vendido · entrou ${brl(anoE)} · despesas ${brl(anoD)}</div></div>`;
+  document.getElementById('fin-vendas').innerHTML = vendas.length
+    ? `<table><thead><tr><th>Fechou em</th><th>Cliente</th><th>Data da festa</th><th>Valor</th><th>Pagamento</th></tr></thead><tbody>`+
+      vendas.map(r=>`<tr class="clic" onclick="editarReserva('${r.id}')"><td>${dataBR(r.dataVenda)}</td><td>${esc(r.cliente)}<br><span style="color:var(--cinza);font-size:13px">${esc(r.tipo)}</span></td><td>${dataBR(r.data)}</td><td>${brl(r.valor)}</td><td>${seloPag(r)}</td></tr>`).join('')+'</tbody></table>'
+    : '<div class="vazio-msg">Nenhuma venda neste mês.</div>';
+  document.getElementById('fin-entradas').innerHTML = ent.length
+    ? `<table><thead><tr><th>Data</th><th>Cliente</th><th>Forma</th><th>Valor</th></tr></thead><tbody>`+
+      ent.map(p=>`<tr class="clic" onclick="editarReserva('${p.r.id}')"><td>${dataBR(p.data)}</td><td>${esc(p.r.cliente)}<br><span style="color:var(--cinza);font-size:13px">festa em ${dataBR(p.r.data)}</span></td><td>${esc(p.forma)}</td><td><b style="color:var(--verde)">${brl(p.valor)}</b></td></tr>`).join('')+'</tbody></table>'
+    : '<div class="vazio-msg">Nenhum pagamento recebido neste mês.</div>';
+  document.getElementById('fin-despesas').innerHTML = desp.length
+    ? `<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody>`+
+      desp.map(d=>`<tr class="clic" onclick="editarDespesa('${d.id}')"><td>${dataBR(d.data)}</td><td>${esc(d.descricao)}</td><td>${esc(d.categoria)}</td><td><b style="color:var(--vermelho)">${brl(d.valor)}</b></td></tr>`).join('')+'</tbody></table>'
+    : '<div class="vazio-msg">Nenhuma despesa lançada neste mês.</div>';
+}
+let despId=null;
+function novaDespesa(){
+  despId=null; document.getElementById('mdp-titulo').textContent='Lançar despesa';
+  document.getElementById('d-data').value = finMes && finMes!==hojeStr().slice(0,7) ? finMes+'-01' : hojeStr();
+  document.getElementById('d-valor').value=''; document.getElementById('d-desc').value=''; document.getElementById('d-cat').value='Outros';
+  document.getElementById('d-excluir').style.display='none'; abrir('m-despesa');
+}
+function editarDespesa(id){
+  const d=db.despesas.find(x=>x.id===id); if(!d) return; despId=id;
+  document.getElementById('mdp-titulo').textContent='Editar despesa';
+  document.getElementById('d-data').value=d.data; document.getElementById('d-valor').value=d.valor;
+  document.getElementById('d-desc').value=d.descricao; document.getElementById('d-cat').value=d.categoria;
+  document.getElementById('d-excluir').style.display=''; abrir('m-despesa');
+}
+function salvarDespesa(){
+  const d={id:despId||uid(), data:document.getElementById('d-data').value, valor:+document.getElementById('d-valor').value||0,
+    descricao:document.getElementById('d-desc').value.trim(), categoria:document.getElementById('d-cat').value};
+  if(!d.data) return alert('Escolha a data.'); if(d.valor<=0) return alert('Digite o valor.'); if(!d.descricao) return alert('Escreva a descrição.');
+  if(despId){ const i=db.despesas.findIndex(x=>x.id===despId); db.despesas[i]=d; } else db.despesas.push(d);
+  finMes=d.data.slice(0,7); document.getElementById('fin-ano').value=d.data.slice(0,4);
+  gravar(); fechar('m-despesa'); renderTudo(); toast('Despesa salva ✔');
+}
+function excluirDespesa(){ if(despId && confirm('Excluir esta despesa?')){ db.despesas=db.despesas.filter(x=>x.id!==despId); gravar(); fechar('m-despesa'); renderTudo(); } }
+
+// ====== BACKUP / CONFIG ======
+function renderBackup(){
+  document.getElementById('cfg-valor').value=db.cfg.valor||'';
+  document.getElementById('cfg-ini').value=db.cfg.hini||'';
+  document.getElementById('cfg-fim').value=db.cfg.hfim||'';
+  document.getElementById('bk-info').textContent=`${db.reservas.length} reserva(s) e ${db.despesas.length} despesa(s) guardadas. `+
+    (db.ultimoBackup?'Última cópia baixada em '+new Date(db.ultimoBackup).toLocaleString('pt-BR')+'.':'Nenhuma cópia baixada ainda.');
+}
+function salvarCfg(){ db.cfg={valor:document.getElementById('cfg-valor').value, hini:document.getElementById('cfg-ini').value, hfim:document.getElementById('cfg-fim').value}; gravar(); toast('Configuração salva'); }
+function exportar(){
+  db.ultimoBackup=new Date().toISOString(); gravar();
+  const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='salao-coracao-e-festa-'+hojeStr()+'.json'; a.click();
+  renderBackup();
+}
+function importar(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.reservas)) throw 0;
+      if(!confirm(`Essa cópia tem ${d.reservas.length} reserva(s). Ela vai SUBSTITUIR os dados atuais. Continuar?`)) return;
+      db={reservas:d.reservas, despesas:d.despesas||[], cfg:d.cfg||db.cfg, ultimoBackup:d.ultimoBackup||null}; gravar(); renderTudo(); toast('Dados recuperados ✔');
+    }catch(e){ alert('Esse arquivo não é uma cópia válida do sistema.'); } ev.target.value=''; };
+  rd.readAsText(f);
+}
+
+// ====== MODAIS ======
+function abrir(id){ document.getElementById(id).classList.add('aberto'); }
+function fechar(id){ document.getElementById(id).classList.remove('aberto'); }
+document.querySelectorAll('.fundo').forEach(f=>f.addEventListener('mousedown',e=>{ if(e.target===f) fechar(f.id); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.fundo.aberto').forEach(f=>fechar(f.id)); });
+document.getElementById('r-telefone').addEventListener('input',e=>atualizarZap(e.target.value));
+
+renderTudo();
+</script>
+</body>
+</html>
