@@ -352,8 +352,8 @@ function gravar(){ localStorage.setItem(CHAVE, JSON.stringify(db)); if(NUVEM) ag
 // ====== BANCO ONLINE (Supabase) ======
 // Preencha com o endereço e a chave pública (anon/publishable) do projeto Supabase.
 // Vazio = o sistema funciona só neste aparelho, sem login.
-const SB_URL = '';
-const SB_KEY = '';
+const SB_URL = 'https://jsodxyxesvujqdhsqpgp.supabase.co';
+const SB_KEY = 'sb_publishable_ROsm_1N5ep-k5I5B64yEcQ_f2LJznZ2';
 const NUVEM = !!(SB_URL && SB_KEY);
 const CH_SESSAO = 'salao_cf_sessao', CH_SYNC = 'salao_cf_sincronizado';
 let sessao = null, sincronizado = {}, envioTimer = null, enviando = false;
