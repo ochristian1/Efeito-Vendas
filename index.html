@@ -2336,7 +2336,7 @@ function openForm(dateStr,id){
   const d=ex?ex.data:(dateStr||todayStr());
   const h=ex?ex.hora:(()=>{const n=new Date();n.setHours(n.getHours()+1);n.setMinutes(0);return n.toTimeString().slice(0,5)})();
   const leadAtual=ex?ex.lead||'':'';
-  const leadOpts=['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM','TRAFEGO_PAGO'];
+  const leadOpts=['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM']; // Tráfego pago só em Clientes pagos
   const leadLabels={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   const leadCores={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
   const leadHtml=leadOpts.map(l=>`<div id="fl-${l}" onclick="setFormLead('${l}')" style="flex:1;min-width:110px;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;background:var(--bg3);transition:all .12s${leadAtual===l?`;border-color:${leadCores[l]};background:var(--bg2)`:''};"><div style="font-size:12px;font-weight:700;color:${leadCores[l]}">${leadLabels[l]}</div></div>`).join('');

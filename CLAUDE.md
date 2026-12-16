@@ -38,7 +38,7 @@ Interface em português (pt-BR).
 - Clientes pagos: **todos** os usuários com acesso à aba veem **todas** as vendas (`renderPagos()` não filtra por vendedora).
 
 ## Origem do lead (tags)
-- Chaves: `AVISO_APP`, `PN`, `INDICACAO`, `EXPANSAO_CLIENTE`, `AULA_AO_VIVO`, `INSTAGRAM`, `TRAFEGO_PAGO` (Tráfego pago). Ficam em `calls.lead` e `pagos.lead`. Os rótulos e cores estão repetidos em vários mapas do `index.html` (busque por `INSTAGRAM:`): ao criar uma origem nova, acrescente em todos.
+- Chaves: `AVISO_APP`, `PN`, `INDICACAO`, `EXPANSAO_CLIENTE`, `AULA_AO_VIVO`, `INSTAGRAM`, `TRAFEGO_PAGO` (Tráfego pago — só em Clientes pagos, não aparece no formulário de call da Agenda). Ficam em `calls.lead` e `pagos.lead`. Os rótulos e cores estão repetidos em vários mapas do `index.html` (busque por `INSTAGRAM:`): ao criar uma origem nova, acrescente em todos.
 
 ## Comissões (quem fechou a venda)
 - `<SDR> fechou` = 8%, `<SDR> - Recompra` = 4%, `DONO` ("Você fechou") = 2%.
