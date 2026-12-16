@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coração Em Festa</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#000000">
 <style>
 :root{
   --preto:#0b0b0b; --preto2:#151515; --preto3:#202020; --linha:#2e2e2e;
@@ -97,6 +100,9 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 .mf{background:var(--preto3);border:1px solid var(--linha);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
 .mf.sel{border-color:var(--ouro)}
 .mf b{color:var(--texto);display:block;font-size:16px}
+.marca{display:flex;align-items:center;gap:12px}
+.logo-img{width:72px;height:72px;border-radius:50%;border:2px solid var(--ouro);box-shadow:0 0 14px rgba(212,175,55,.25);flex-shrink:0}
+@media(max-width:640px){.logo-img{width:52px;height:52px}.logo{font-size:22px}}
 .logo .insta{color:var(--ouro);text-decoration:none;letter-spacing:0;text-transform:none}
 .logo .insta:hover{text-decoration:underline}
 .nuvem{font-size:13px;color:var(--cinza);width:100%;text-align:right}
@@ -124,7 +130,10 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 </head>
 <body>
 <header>
-  <div class="logo">♥ Coração Em Festa<small>Controle de reservas e financeiro · <a class="insta" href="https://www.instagram.com/espacocoracaoemfesta/" target="_blank" rel="noopener">@espacocoracaoemfesta</a></small></div>
+  <div class="marca">
+  <img class="logo-img" src="logo.png" alt="Espaço Coração Em Festa">
+  <div class="logo">Coração Em Festa<small>Controle de reservas e financeiro · <a class="insta" href="https://www.instagram.com/espacocoracaoemfesta/" target="_blank" rel="noopener">@espacocoracaoemfesta</a></small></div>
+  </div>
   <nav id="nav">
     <button data-aba="inicio" class="ativo">🏠 Início</button>
     <button data-aba="agenda">📅 Agenda</button>
@@ -331,7 +340,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 <!-- LOGIN -->
 <div id="login">
   <div class="caixa">
-    <div class="logo">♥ Coração Em Festa<small>Entre para ver a agenda</small></div>
+    <img src="logo.png" alt="Espaço Coração Em Festa" style="width:130px;height:130px;border-radius:50%;border:2px solid var(--ouro);margin-bottom:8px">
+    <div class="logo">Coração Em Festa<small>Entre para ver a agenda</small></div>
     <div class="msg" id="lg-msg"></div>
     <input id="lg-email" type="email" placeholder="E-mail" autocomplete="username">
     <input id="lg-senha" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
