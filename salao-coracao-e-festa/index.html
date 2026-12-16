@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salão Coração e Festa</title>
+<title>Coração Em Festa</title>
 <style>
 :root{
   --preto:#0d0d0d; --preto2:#171717; --preto3:#222; --linha:#333;
@@ -121,7 +121,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 </head>
 <body>
 <header>
-  <div class="logo">♥ Salão Coração e Festa<small>Controle de reservas e financeiro</small></div>
+  <div class="logo">♥ Coração Em Festa<small>Controle de reservas e financeiro</small></div>
   <nav id="nav">
     <button data-aba="inicio" class="ativo">🏠 Início</button>
     <button data-aba="agenda">📅 Agenda</button>
@@ -328,7 +328,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 <!-- LOGIN -->
 <div id="login">
   <div class="caixa">
-    <div class="logo">♥ Salão Coração e Festa<small>Entre para ver a agenda</small></div>
+    <div class="logo">♥ Coração Em Festa<small>Entre para ver a agenda</small></div>
     <div class="msg" id="lg-msg"></div>
     <input id="lg-email" type="email" placeholder="E-mail" autocomplete="username">
     <input id="lg-senha" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
@@ -819,7 +819,7 @@ function salvarCfg(){ db.cfg={valor:document.getElementById('cfg-valor').value, 
 function exportar(){
   db.ultimoBackup=new Date().toISOString(); gravar();
   const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='salao-coracao-e-festa-'+hojeStr()+'.json'; a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='coracao-em-festa-'+hojeStr()+'.json'; a.click();
   renderBackup();
 }
 function importar(ev){

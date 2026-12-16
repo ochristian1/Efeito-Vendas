@@ -1,4 +1,4 @@
-# Salão Coração e Festa
+# Coração Em Festa
 
 Sistema simples de reservas e financeiro do salão de festas. Arquivo único: `index.html` (sem build, sem dependências).
 
@@ -11,5 +11,5 @@ Sistema simples de reservas e financeiro do salão de festas. Arquivo único: `i
 
 
 ## Publicação
-- Site: https://salao-coracao-e-festa.netlify.app (Netlify, projeto `salao-coracao-e-festa`, só o `index.html` desta pasta).
+- Site: https://coracao-em-festa.netlify.app (Netlify, projeto `coracao-em-festa`, só o `index.html` desta pasta).
 - Banco: projeto Supabase `salao-coracao-e-festa` (sa-east-1). Contas novas ficam confirmadas na hora (gatilho `confirmar_email_automatico` em `auth.users`), então ninguém depende do e-mail de confirmação.
