@@ -463,8 +463,9 @@ async function entrar(){
   try{
     if(modoCriar){
       const j = await auth('signup', {email, password:senha});
-      if(!j.access_token){ msg.textContent='Pronto! Abra seu e-mail, clique no link de confirmação e depois volte aqui para entrar.'; trocarModoLogin(); return; }
-      guardarSessao(j);
+      if(j.access_token) guardarSessao(j);
+      else guardarSessao(await auth('token?grant_type=password', {email, password:senha}));
+      if(modoCriar) trocarModoLogin();
     } else guardarSessao(await auth('token?grant_type=password', {email, password:senha}));
     if(localStorage.getItem('salao_cf_ultimo_usuario') && localStorage.getItem('salao_cf_ultimo_usuario')!==sessao.user.id){
       // outra conta neste aparelho: não mistura os dados
@@ -476,6 +477,8 @@ async function entrar(){
     await baixar(); renderTudo();
   }catch(e){
     msg.textContent = /invalid login/i.test(e.message) ? 'E-mail ou senha errados.' :
+      /already registered|already exists/i.test(e.message) ? 'Este e-mail já tem senha. Toque em "Já tenho senha — entrar".' :
+      /at least|weak|6 char/i.test(e.message) ? 'A senha precisa ter pelo menos 6 letras ou números.' :
       /not confirmed/i.test(e.message) ? 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.' :
       /fetch|network/i.test(e.message) ? 'Sem internet. Confira a conexão e tente de novo.' : e.message;
   }
