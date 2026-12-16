@@ -355,6 +355,9 @@ function gravar(){ localStorage.setItem(CHAVE, JSON.stringify(db)); if(NUVEM) ag
 const SB_URL = 'https://jsodxyxesvujqdhsqpgp.supabase.co';
 const SB_KEY = 'sb_publishable_ROsm_1N5ep-k5I5B64yEcQ_f2LJznZ2';
 const NUVEM = !!(SB_URL && SB_KEY);
+// false = abre direto, sem senha (todos usam a mesma conta do salão). true = pede e-mail e senha.
+const LOGIN_OBRIGATORIO = false;
+const DONO_SEM_LOGIN = '00000000-0000-0000-0000-000000000000';
 const CH_SESSAO = 'salao_cf_sessao', CH_SYNC = 'salao_cf_sincronizado';
 let sessao = null, sincronizado = {}, envioTimer = null, enviando = false;
 try{ sessao = JSON.parse(localStorage.getItem(CH_SESSAO)); }catch(e){}
@@ -373,6 +376,7 @@ function guardarSessao(j){
 }
 async function tokenValido(){
   if(!sessao) throw new Error('sem sessão');
+  if(sessao.semLogin) return null;
   if(sessao.expires_at - Date.now() < 120000){
     try{ guardarSessao(await auth('token?grant_type=refresh_token', {refresh_token:sessao.refresh_token})); }
     catch(e){ if(/fetch|network/i.test(e.message)) throw e; sair(true); throw e; }
@@ -381,8 +385,8 @@ async function tokenValido(){
 }
 async function api(metodo, caminho, corpo, extra){
   const tk = await tokenValido();
-  const r = await fetch(SB_URL+'/rest/v1/'+caminho, {method:metodo, headers:{apikey:SB_KEY, Authorization:'Bearer '+tk, 'Content-Type':'application/json', ...(extra||{})}, body:corpo?JSON.stringify(corpo):undefined});
-  if(r.status===401){ sessao.expires_at=0; throw new Error('sessão expirada'); }
+  const r = await fetch(SB_URL+'/rest/v1/'+caminho, {method:metodo, headers:{apikey:SB_KEY, ...(tk?{Authorization:'Bearer '+tk}:{}), 'Content-Type':'application/json', ...(extra||{})}, body:corpo?JSON.stringify(corpo):undefined});
+  if(r.status===401 && !sessao.semLogin){ sessao.expires_at=0; throw new Error('sessão expirada'); }
   if(!r.ok) throw new Error('Erro '+r.status+' '+await r.text());
   return r.status===204 ? null : r.json().catch(()=>null);
 }
@@ -479,6 +483,7 @@ async function entrar(){
     msg.textContent = /invalid login/i.test(e.message) ? 'E-mail ou senha errados.' :
       /already registered|already exists/i.test(e.message) ? 'Este e-mail já tem senha. Toque em "Já tenho senha — entrar".' :
       /at least|weak|6 char/i.test(e.message) ? 'A senha precisa ter pelo menos 6 letras ou números.' :
+      /validate email|invalid format/i.test(e.message) ? 'Digite um e-mail completo, por exemplo: nome@gmail.com' :
       /not confirmed/i.test(e.message) ? 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.' :
       /fetch|network/i.test(e.message) ? 'Sem internet. Confira a conexão e tente de novo.' : e.message;
   }
@@ -491,6 +496,7 @@ function sair(forcado){
 }
 function iniciarNuvem(){
   if(!NUVEM) return;
+  if(!LOGIN_OBRIGATORIO){ sessao = {semLogin:true, user:{id:DONO_SEM_LOGIN, email:''}}; }
   if(!sessao){ document.getElementById('login').classList.add('aberto'); return; }
   baixar();
   setInterval(()=>{ if(document.visibilityState==='visible') baixar(); }, 30000);
@@ -798,9 +804,9 @@ function excluirDespesa(){ if(despId && confirm('Excluir esta despesa?')){ db.de
 
 // ====== BACKUP / CONFIG ======
 function renderBackup(){
-  document.getElementById('bk-conta').style.display = NUVEM && sessao ? '' : 'none';
+  document.getElementById('bk-conta').style.display = NUVEM && sessao && !sessao.semLogin ? '' : 'none';
   if(NUVEM && sessao){
-    document.getElementById('bk-conta-txt').innerHTML = 'Conectada como <b>'+esc(sessao.user.email)+'</b>. Os dados ficam salvos na nuvem e aparecem em qualquer celular ou computador em que você entrar com este e-mail.';
+    document.getElementById('bk-conta-txt').innerHTML = sessao.semLogin ? '' : 'Conectada como <b>'+esc(sessao.user.email)+'</b>. Os dados ficam salvos na nuvem e aparecem em qualquer celular ou computador em que você entrar com este e-mail.';
     document.getElementById('bk-texto').innerHTML = 'Os dados já ficam salvos na nuvem. Mesmo assim, você pode baixar uma cópia de vez em quando para guardar no WhatsApp, e-mail ou Google Drive.';
   }
   document.getElementById('cfg-valor').value=db.cfg.valor||'';
