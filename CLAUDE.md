@@ -37,6 +37,9 @@ Interface em português (pt-BR).
 - `sincronizarSessao()` roda a cada 4s (e ao voltar para a aba): busca avisos novos e, para usuários da tabela `usuarios`, aplica na hora mudanças de permissões/nome/cargo e desconecta se o acesso foi desativado. Todos recebem avisos, inclusive o ADMIN (que vê até os que ele mesmo envia); os demais não veem o próprio (a permissão `aviso` é só para enviar).
 - Clientes pagos: **todos** os usuários com acesso à aba veem **todas** as vendas (`renderPagos()` não filtra por vendedora).
 
+## Origem do lead (tags)
+- Chaves: `AVISO_APP`, `PN`, `INDICACAO`, `EXPANSAO_CLIENTE`, `AULA_AO_VIVO`, `INSTAGRAM`, `TRAFEGO_PAGO` (Tráfego pago). Ficam em `calls.lead` e `pagos.lead`. Os rótulos e cores estão repetidos em vários mapas do `index.html` (busque por `INSTAGRAM:`): ao criar uma origem nova, acrescente em todos.
+
 ## Comissões (quem fechou a venda)
 - `<SDR> fechou` = 8%, `<SDR> - Recompra` = 4%, `DONO` ("Você fechou") = 2%.
 

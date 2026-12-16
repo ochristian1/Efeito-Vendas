@@ -526,6 +526,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
         <div class="plano-opt" id="pp-lead-EXPANSAO_CLIENTE" onclick="setPagoLead('EXPANSAO_CLIENTE')" style="border-color:#3a2f0a"><div class="plano-opt-name" style="color:#fbbf24">Expansão de cliente</div><div class="plano-opt-desc">Cliente já ativo</div></div>
         <div class="plano-opt" id="pp-lead-AULA_AO_VIVO" onclick="setPagoLead('AULA_AO_VIVO')" style="border-color:#3a0f0f"><div class="plano-opt-name" style="color:#f87171">Aula ao vivo</div><div class="plano-opt-desc">Evento/aula</div></div>
         <div class="plano-opt" id="pp-lead-INSTAGRAM" onclick="setPagoLead('INSTAGRAM')" style="border-color:#3a0f28"><div class="plano-opt-name" style="color:#ec4899">Instagram</div><div class="plano-opt-desc">Orgânico Instagram</div></div>
+        <div class="plano-opt" id="pp-lead-TRAFEGO_PAGO" onclick="setPagoLead('TRAFEGO_PAGO')" style="border-color:#2f4a10"><div class="plano-opt-name" style="color:#a3e635">Tráfego pago</div><div class="plano-opt-desc">Anúncios pagos</div></div>
       </div>
       <div class="field" style="margin-bottom:10px;margin-top:12px"><label>Vendedora que agendou</label></div>
       <div class="plano-options" id="pp-vend-options" style="grid-template-columns:repeat(3,1fr)"></div>
@@ -560,6 +561,7 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--bg)}
     <button class="pf-btn" onclick="setPagoFiltro('INDICACAO',this)" style="color:#34d399;border-color:#0f3a2a">Indicação</button>
     <button class="pf-btn" onclick="setPagoFiltro('AULA_AO_VIVO',this)" style="color:#f87171;border-color:#3a0f0f">Aula ao vivo</button>
     <button class="pf-btn" onclick="setPagoFiltro('INSTAGRAM',this)" style="color:#ec4899;border-color:#3a0f28">Instagram</button>
+    <button class="pf-btn" onclick="setPagoFiltro('TRAFEGO_PAGO',this)" style="color:#a3e635;border-color:#2f4a10">Tráfego pago</button>
   </div>
   <div id="pagos-list"></div>
 </div>
@@ -2334,10 +2336,10 @@ function openForm(dateStr,id){
   const d=ex?ex.data:(dateStr||todayStr());
   const h=ex?ex.hora:(()=>{const n=new Date();n.setHours(n.getHours()+1);n.setMinutes(0);return n.toTimeString().slice(0,5)})();
   const leadAtual=ex?ex.lead||'':'';
-  const leadOpts=['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM'];
-  const leadLabels={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
-  const leadCores={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  const leadHtml=leadOpts.map(l=>`<div id="fl-${l}" onclick="setFormLead('${l}')" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;background:var(--bg3);transition:all .12s${leadAtual===l?`;border-color:${leadCores[l]};background:var(--bg2)`:''};"><div style="font-size:12px;font-weight:700;color:${leadCores[l]}">${leadLabels[l]}</div></div>`).join('');
+  const leadOpts=['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM','TRAFEGO_PAGO'];
+  const leadLabels={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
+  const leadCores={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  const leadHtml=leadOpts.map(l=>`<div id="fl-${l}" onclick="setFormLead('${l}')" style="flex:1;min-width:110px;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;background:var(--bg3);transition:all .12s${leadAtual===l?`;border-color:${leadCores[l]};background:var(--bg2)`:''};"><div style="font-size:12px;font-weight:700;color:${leadCores[l]}">${leadLabels[l]}</div></div>`).join('');
   const vendAtual=ex?ex.vendedora||'':'';
   const sdrsAtivos=getSDRsAtivos();
   const vendOpts=sdrsAtivos.map(s=>s.key);
@@ -2355,7 +2357,7 @@ function openForm(dateStr,id){
     <div class="form-row"><div class="field"><label>Data</label><input id="f-data" type="date" value="${d}"></div><div class="field"><label>Horário</label><input id="f-hora" type="time" value="${h}"></div></div>
     <div class="field" style="margin-bottom:10px"><label>Vendedora responsável</label><div style="display:flex;gap:8px;margin-top:6px">${vendHtml}</div></div>
     <div class="field" style="margin-bottom:10px"><label>Quem vai atender (closer)</label><div style="display:flex;gap:8px;margin-top:6px">${closerHtml}</div></div>
-    <div class="field" style="margin-bottom:10px"><label>Origem do lead (opcional)</label><div style="display:flex;gap:8px;margin-top:6px">${leadHtml}</div></div>
+    <div class="field" style="margin-bottom:10px"><label>Origem do lead (opcional)</label><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${leadHtml}</div></div>
     <div class="form-row form-full"><div class="field"><label>Anotações</label><textarea id="f-obs" placeholder="Assunto, link de reunião...">${ex?ex.obs:''}</textarea></div></div>
     <div class="btn-row"><button class="btn-save" onclick="saveForm()">Salvar agendamento</button><button class="btn-cancel" onclick="closeForm()">Cancelar</button></div></div>`;
   window._formLead=leadAtual;
@@ -2383,8 +2385,8 @@ function setFormVend(v){
 function setFormLead(l){
   if(window._formLead===l){window._formLead='';document.getElementById('fl-'+l).style.borderColor='var(--border)';document.getElementById('fl-'+l).style.background='var(--bg3)';return;}
   window._formLead=l;
-  const cores={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  ['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM'].forEach(k=>{
+  const cores={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  ['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM','TRAFEGO_PAGO'].forEach(k=>{
     const el=document.getElementById('fl-'+k);
     if(el){el.style.borderColor=k===l?cores[k]:'var(--border)';el.style.background=k===l?'var(--bg2)':'var(--bg3)';}
   });
@@ -2422,8 +2424,8 @@ function saveForm(){
 }
 function renderDetail(id){
   const item=calls.find(x=>x.id===String(id));if(!item)return;
-  const LEAD_CORES2={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  const LEAD_LABELS2={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
+  const LEAD_CORES2={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  const LEAD_LABELS2={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   const vendBadge2=item.vendedora?`<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg3);color:${corVendedora(item.vendedora)};border:1px solid ${corVendedora(item.vendedora)}50;margin-left:6px">${nomeVendedora(item.vendedora)}</span>`:'';
   const leadBadge2=item.lead&&LEAD_CORES2[item.lead]?`<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg3);color:${LEAD_CORES2[item.lead]};border:1px solid ${LEAD_CORES2[item.lead]}50;margin-left:6px">${LEAD_LABELS2[item.lead]}</span>`:'';
   const statusFech=item.statusFech||'';
@@ -2698,8 +2700,8 @@ function renderList(){
 }
 function listItem(i){
   const isActive=detailId===i.id;
-  const LEAD_CORES={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  const LEAD_LABELS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
+  const LEAD_CORES={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  const LEAD_LABELS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   const leadBadge=i.lead&&LEAD_CORES[i.lead]?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--bg3);color:${LEAD_CORES[i.lead]};border:1px solid ${LEAD_CORES[i.lead]}50;margin-left:4px">${LEAD_LABELS[i.lead]}</span>`:'';
   const vendBadge=i.vendedora?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--bg3);color:${corVendedora(i.vendedora)};border:1px solid ${corVendedora(i.vendedora)}50;margin-left:4px">${nomeVendedora(i.vendedora)}</span>`:'';
   const fechBadge=i.statusFech==='fechou'?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);margin-left:4px">✅ Fechou</span>${!jaTemPagoParaCall(i)?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#2a1c00;color:#f59e0b;border:1px solid #f59e0b50;margin-left:4px">⚠️ Falta cadastrar em pagos</span>`:''}`:i.statusFech==='nao_fechou'?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);margin-left:4px">❌ Follow-up</span>`:i.statusFech==='nao_compareceu'?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#2a1c00;color:#f59e0b;border:1px solid #f59e0b50;margin-left:4px">🚫 Não compareceu</span>`:'';
@@ -2712,8 +2714,8 @@ function listItem(i){
   // renderizar detalhe inline
   const statusFech=i.statusFech||'';
   const obsFech=i.obsFech||'';
-  const LEAD_CORES2={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  const LEAD_LABELS2={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
+  const LEAD_CORES2={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  const LEAD_LABELS2={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   const vendBadge2=i.vendedora?`<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg3);color:${corVendedora(i.vendedora)};border:1px solid ${corVendedora(i.vendedora)}50;margin-left:6px">${nomeVendedora(i.vendedora)}</span>`:'';
   const leadBadge2=i.lead&&LEAD_CORES2[i.lead]?`<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg3);color:${LEAD_CORES2[i.lead]};border:1px solid ${LEAD_CORES2[i.lead]}50;margin-left:6px">${LEAD_LABELS2[i.lead]}</span>`:'';
   const inline=`<div id="detail-inline-${i.id}" class="detail-panel" style="margin-bottom:8px">
@@ -2928,7 +2930,7 @@ function salvarPago(){
 }
 function editarLead(id){
   const c=pagos.find(x=>x.id===String(id));if(!c)return;
-  const LEADS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
+  const LEADS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   const opcoes=Object.entries(LEADS).map(([k,v])=>`<button onclick="salvarLead('${id}','${k}')" style="padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:inherit">${v}</button>`).join('');
   const el=document.getElementById('pago-lead-'+id);
   if(el) el.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opcoes}</div>`;
@@ -2945,7 +2947,7 @@ function setPagoFiltro(f,el){
   el.classList.add('active');renderPagos();
 }
 function renderLeadStats(listaMes){
-  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'}};
+  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'},TRAFEGO_PAGO:{label:'Tráfego pago',cor:'#a3e635',bg:'#1a2a0d'}};
   const total=listaMes.length||1;
   document.getElementById('lead-stats').innerHTML=Object.entries(LEADS).map(([k,v])=>{
     const count=listaMes.filter(p=>p.lead===k).length;
@@ -3074,14 +3076,14 @@ function renderPagos(){
   let list=qPagos?pagos.filter(p=>p.data&&buscaBate(qPagos,p.nome,p.fone,p.obs)):pagos.filter(p=>p.data&&p.data.slice(0,7)===mesSelecionado);
   // Todos os usuários com acesso a Clientes pagos veem todas as vendas registradas (sem filtro por vendedora)
   if(PLANOS[pagoFiltro]) list=list.filter(p=>planoKey(p.plano)===pagoFiltro);
-  else if(['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM'].includes(pagoFiltro)) list=list.filter(p=>p.lead===pagoFiltro);
+  else if(['AVISO_APP','PN','INDICACAO','EXPANSAO_CLIENTE','AULA_AO_VIVO','INSTAGRAM','TRAFEGO_PAGO'].includes(pagoFiltro)) list=list.filter(p=>p.lead===pagoFiltro);
   list=[...list].sort((a,b)=>Number(b.id)-Number(a.id));
   const el=document.getElementById('pagos-list');
   if(!list.length&&qPagos){el.innerHTML=buscaVazioHtml(qPagos);return;}
   if(!list.length){el.innerHTML=`<div class="empty-day">${pagos.length?'Nenhum cliente nesse mês.':'Nenhum cliente pago ainda — clique em "+ Adicionar cliente".'}</div>`;return;}
   el.innerHTML=list.map(c=>{
     const planoInfo=planoBadgeHtml(c.plano);
-    const LEAD_BADGE2={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'}};
+    const LEAD_BADGE2={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'},TRAFEGO_PAGO:{label:'Tráfego pago',cor:'#a3e635',bg:'#1a2a0d'}};
     const leadInfo2=c.lead&&LEAD_BADGE2[c.lead]
       ?`<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:${LEAD_BADGE2[c.lead].bg};color:${LEAD_BADGE2[c.lead].cor};border:1px solid ${LEAD_BADGE2[c.lead].cor}40">${LEAD_BADGE2[c.lead].label}</span>`
       :`<span onclick="editarLead('${c.id}')" style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--text3);border:1px solid var(--border);cursor:pointer">+ lead</span>`;
@@ -3189,7 +3191,7 @@ function renderConversaoPage(listaMes){
   const totalFechados=pagosMes.length;
   const txGeral=totalCalls>0?Math.round((totalFechados/totalCalls)*100):0;
 
-  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa'},PN:{label:'PN',cor:'#c084fc'},INDICACAO:{label:'Indicação',cor:'#34d399'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171'},INSTAGRAM:{label:'Instagram',cor:'#ec4899'}};
+  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa'},PN:{label:'PN',cor:'#c084fc'},INDICACAO:{label:'Indicação',cor:'#34d399'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171'},INSTAGRAM:{label:'Instagram',cor:'#ec4899'},TRAFEGO_PAGO:{label:'Tráfego pago',cor:'#a3e635'}};
   const barras=Object.entries(LEADS).map(([k,v])=>{
     const cl=callsConcluidas.filter(c=>c.lead===k).length;
     const fl=pagosMes.filter(p=>p.lead===k).length;
@@ -4154,8 +4156,8 @@ function cardFollowup(c,resolvido){
   const emoji=resolvido?'✅':c.dias>=7?'🔴':c.dias>=3?'🟡':'🟢';
   const cor=resolvido?'var(--green)':c.dias>=7?'var(--red)':c.dias>=3?'#fb923c':'var(--green)';
   const fone=(c.fone||'').replace(/\D/g,'');
-  const LEAD_LABELS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
-  const LEAD_CORES={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
+  const LEAD_LABELS={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
+  const LEAD_CORES={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
   const leadBadge=c.lead&&LEAD_LABELS[c.lead]?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--bg3);color:${LEAD_CORES[c.lead]};border:1px solid ${LEAD_CORES[c.lead]}50">${LEAD_LABELS[c.lead]}</span>`:'';
   const vendBadge=c.vendedora?`<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--bg3);color:${corVendedora(c.vendedora)};border:1px solid ${corVendedora(c.vendedora)}50">${nomeVendedora(c.vendedora)}</span>`:'';
   const aberto=followupAberto===c.id;
@@ -4276,7 +4278,7 @@ function renderConversao(listaMes){
   // clientes pagos no mês
   const fechadosMes=listaMes.length;
   const txGeral=callsMes>0?Math.round((fechadosMes/callsMes)*100):0;
-  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa'},PN:{label:'PN',cor:'#c084fc'},INDICACAO:{label:'Indicação',cor:'#34d399'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171'},INSTAGRAM:{label:'Instagram',cor:'#ec4899'}};
+  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa'},PN:{label:'PN',cor:'#c084fc'},INDICACAO:{label:'Indicação',cor:'#34d399'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171'},INSTAGRAM:{label:'Instagram',cor:'#ec4899'},TRAFEGO_PAGO:{label:'Tráfego pago',cor:'#a3e635'}};
   const barras=Object.entries(LEADS).map(([k,v])=>{
     const callsLead=calls.filter(c=>c.done&&c.lead===k&&c.data&&c.data.slice(0,7)===mesStr).length;
     const fechLead=listaMes.filter(p=>p.lead===k).length;
@@ -4448,7 +4450,7 @@ function renderVendas(){
   document.getElementById('vendas-ticket').textContent=`Ticket médio: R$ ${ticket.toLocaleString('pt-BR',{minimumFractionDigits:2})}`;
   document.getElementById('vendas-total').textContent=total;
   document.getElementById('vendas-dia').textContent=`Hoje: ${hoje} fechamento${hoje!==1?'s':''}`;
-  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'}};
+  const LEADS={AVISO_APP:{label:'AVISO APP',cor:'#60a5fa',bg:'#0d1f3a'},PN:{label:'PN',cor:'#c084fc',bg:'#1a0d2e'},INDICACAO:{label:'Indicação',cor:'#34d399',bg:'#0d2a1f'},EXPANSAO_CLIENTE:{label:'Expansão de cliente',cor:'#fbbf24',bg:'#2a2000'},AULA_AO_VIVO:{label:'Aula ao vivo',cor:'#f87171',bg:'#2a0d0d'},INSTAGRAM:{label:'Instagram',cor:'#ec4899',bg:'#2a0d1e'},TRAFEGO_PAGO:{label:'Tráfego pago',cor:'#a3e635',bg:'#1a2a0d'}};
   document.getElementById('vendas-leads').innerHTML=Object.entries(LEADS).map(([k,v])=>{
     const count=listaMes.filter(p=>p.lead===k).length;
     const rec=listaMes.filter(p=>p.lead===k).reduce((s,p)=>s+(p.valor||0),0);
@@ -4486,8 +4488,8 @@ function renderVendas(){
     }).join(''):'<div style="text-align:center;padding:14px;color:var(--text3);font-size:12px">Nenhuma venda nesse mês ainda.</div>';
   }
   const recentes=[...listaMes].sort((a,b)=>a.data>b.data?-1:1).slice(0,8);
-  const LEAD_COR={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899'};
-  const LEAD_LABEL={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram'};
+  const LEAD_COR={AVISO_APP:'#60a5fa',PN:'#c084fc',INDICACAO:'#34d399',EXPANSAO_CLIENTE:'#fbbf24',AULA_AO_VIVO:'#f87171',INSTAGRAM:'#ec4899',TRAFEGO_PAGO:'#a3e635'};
+  const LEAD_LABEL={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
   // RANKING UNIFICADO
   let TODOS=[
     {key:'CHRISTIAN',label:'Christian',cor:'#22c55e',corClara:'#4ade80',bg:'#0d2a1a',avatar:'👑',isChristian:true},
