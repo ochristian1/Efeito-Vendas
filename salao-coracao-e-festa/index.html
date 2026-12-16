@@ -6,9 +6,9 @@
 <title>Coração Em Festa</title>
 <style>
 :root{
-  --preto:#0d0d0d; --preto2:#171717; --preto3:#222; --linha:#333;
+  --preto:#0b0b0b; --preto2:#151515; --preto3:#202020; --linha:#2e2e2e;
   --ouro:#d4af37; --ouro2:#f1d27a; --ourosuave:rgba(212,175,55,.14);
-  --texto:#f3efe4; --cinza:#a8a294; --verde:#5fbf7f; --vermelho:#e06666; --laranja:#e0a84a;
+  --texto:#f2f2f2; --cinza:#9b9b9b; --verde:#4cc47a; --vermelho:#ef5f5f; --azul:#6fa8dc;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--preto);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.4}
@@ -20,12 +20,13 @@ nav button{background:transparent;border:1px solid var(--linha);color:var(--text
 nav button.ativo{background:var(--ouro);color:#000;border-color:var(--ouro);font-weight:700}
 main{max-width:1150px;margin:0 auto;padding:18px}
 h2{font-family:Georgia,serif;color:var(--ouro);font-weight:normal;margin:6px 0 16px;font-size:26px}
-h3{color:var(--ouro2);margin:0 0 10px;font-size:18px}
+h3{color:var(--texto);margin:0 0 10px;font-size:18px}
 .aba{display:none}.aba.ativa{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
 .card{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px}
 .card .rot{color:var(--cinza);font-size:14px}
-.card .val{font-size:26px;font-weight:700;color:var(--ouro);margin-top:4px}
+.card .val{font-size:26px;font-weight:700;color:var(--texto);margin-top:4px}
+.val.verde{color:var(--verde)}.val.vermelho{color:var(--vermelho)}
 .card .sub{color:var(--cinza);font-size:13px;margin-top:2px}
 .painel{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px;margin-bottom:18px}
 .btn{background:var(--ouro);color:#000;border:none;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer}
@@ -51,9 +52,9 @@ label{display:block;font-size:14px;color:var(--cinza);margin-bottom:4px}
 .dia.vazio{background:transparent;border:none;cursor:default}
 .dia.hoje{outline:2px solid var(--ouro2)}
 .dia.passado{opacity:.5}
-.dia.reservado{background:linear-gradient(160deg,#3a2f0c,#1d1806);border-color:var(--ouro)}
-.dia.pre{background:repeating-linear-gradient(135deg,#2a2410,#2a2410 8px,#1c1a12 8px,#1c1a12 16px);border-color:var(--laranja)}
-.dia .ev{font-size:12px;color:var(--ouro2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dia.reservado{background:#1c1809;border-color:var(--ouro)}
+.dia.pre{background:repeating-linear-gradient(135deg,#121a22,#121a22 8px,#151515 8px,#151515 16px);border-color:var(--azul)}
+.dia .ev{font-size:12px;color:var(--texto);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dia .livre{font-size:11px;color:var(--verde);margin-top:3px}
 .legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--cinza);margin-top:12px}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
@@ -62,22 +63,22 @@ label{display:block;font-size:14px;color:var(--cinza);margin-bottom:4px}
 .ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .mini{background:var(--preto2);border:1px solid var(--linha);border-radius:12px;padding:10px;cursor:pointer}
 .mini:hover{border-color:var(--ouro)}
-.mini .t{display:flex;justify-content:space-between;color:var(--ouro);font-family:Georgia,serif;font-size:18px;margin-bottom:6px}
+.mini .t{display:flex;justify-content:space-between;color:var(--texto);font-family:Georgia,serif;font-size:18px;margin-bottom:6px}
 .mini .t span{font-family:system-ui;font-size:12px;color:var(--cinza)}
 .mini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px;text-align:center}
 .mini .g div{padding:3px 0;border-radius:4px}
 .mini .g .r{background:var(--ouro);color:#000;font-weight:700}
-.mini .g .p{background:var(--laranja);color:#000}
+.mini .g .p{background:var(--azul);color:#000}
 /* listas */
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;color:var(--cinza);font-weight:normal;font-size:13px;text-transform:uppercase;border-bottom:1px solid var(--linha);padding:8px 6px}
 td{border-bottom:1px solid #262626;padding:10px 6px;vertical-align:top}
 tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 .selo{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700}
-.s-confirmada{background:var(--ourosuave);color:var(--ouro);border:1px solid var(--ouro)}
-.s-pre{background:rgba(224,168,74,.12);color:var(--laranja);border:1px solid var(--laranja)}
-.s-cancelada{background:rgba(224,102,102,.1);color:var(--vermelho);border:1px solid var(--vermelho)}
-.s-pago{color:var(--verde)}.s-falta{color:var(--laranja)}
+.s-confirmada{background:rgba(76,196,122,.1);color:var(--verde);border:1px solid var(--verde)}
+.s-pre{background:rgba(111,168,220,.1);color:var(--azul);border:1px solid var(--azul)}
+.s-cancelada{background:rgba(239,95,95,.1);color:var(--vermelho);border:1px solid var(--vermelho)}
+.s-pago{color:var(--verde)}.s-falta{color:var(--vermelho)}
 .vazio-msg{color:var(--cinza);text-align:center;padding:20px}
 .tabela-rolagem{overflow-x:auto}
 /* modal */
@@ -88,16 +89,16 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 .pags{margin-top:10px}
 .pag{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #262626;flex-wrap:wrap}
 .resumo-pag{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:15px}
-.resumo-pag b{color:var(--ouro)}
-.aviso{background:rgba(224,168,74,.12);border:1px solid var(--laranja);color:var(--laranja);padding:10px;border-radius:10px;margin:10px 0;font-size:15px}
+.resumo-pag b{color:var(--texto)}
+.aviso{background:rgba(239,95,95,.1);border:1px solid var(--vermelho);color:var(--vermelho);padding:10px;border-radius:10px;margin:10px 0;font-size:15px}
 .barra{height:12px;background:var(--preto3);border-radius:6px;overflow:hidden;margin-top:4px}
-.barra div{height:100%;background:linear-gradient(90deg,var(--ouro),var(--ouro2))}
+.barra div{height:100%;background:var(--verde)}
 .meses-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .mf{background:var(--preto3);border:1px solid var(--linha);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
 .mf.sel{border-color:var(--ouro)}
-.mf b{color:var(--ouro);display:block;font-size:16px}
+.mf b{color:var(--texto);display:block;font-size:16px}
 .nuvem{font-size:13px;color:var(--cinza);width:100%;text-align:right}
-.nuvem.ok{color:var(--verde)}.nuvem.erro{color:var(--laranja)}
+.nuvem.ok{color:var(--verde)}.nuvem.erro{color:var(--vermelho)}
 #login{position:fixed;inset:0;background:radial-gradient(circle at top,#1d1806,#000 70%);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
 #login.aberto{display:flex}
 #login .caixa{background:var(--preto2);border:1px solid var(--ouro);border-radius:18px;padding:26px;width:100%;max-width:380px;text-align:center}
@@ -105,7 +106,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 #login input{margin-bottom:12px;text-align:center}
 #login .btn{width:100%}
 #login a{color:var(--ouro);font-size:14px;cursor:pointer;display:inline-block;margin-top:14px}
-#login .msg{color:var(--laranja);font-size:14px;min-height:20px;margin-bottom:8px}
+#login .msg{color:var(--vermelho);font-size:14px;min-height:20px;margin-bottom:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ouro);color:#000;padding:12px 20px;border-radius:10px;font-weight:700;display:none;z-index:60}
 @media(max-width:640px){
   body{font-size:16px}
@@ -162,8 +163,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
     <div id="cal-area"></div>
     <div class="legenda">
       <span><i class="q" style="background:var(--preto2)"></i> Livre</span>
-      <span><i class="q" style="background:#3a2f0c;border-color:var(--ouro)"></i> Reservado</span>
-      <span><i class="q" style="background:#2a2410;border-color:var(--laranja)"></i> Pré-reserva (aguardando sinal)</span>
+      <span><i class="q" style="background:#1c1809;border-color:var(--ouro)"></i> Reservado</span>
+      <span><i class="q" style="background:#121a22;border-color:var(--azul)"></i> Pré-reserva (aguardando sinal)</span>
     </div>
     <p style="color:var(--cinza);font-size:14px">Toque num dia livre para reservar. Toque num dia reservado para ver os detalhes.</p>
   </section>
@@ -546,9 +547,9 @@ function renderInicio(){
   const anoQ=a<2027?2027:a;
   const anoCount=new Set(ativas().filter(r=>r.data.startsWith(anoQ+'')).map(r=>r.data)).size;
   document.getElementById('ini-cards').innerHTML=`
-    <div class="card"><div class="rot">Vendido este mês</div><div class="val">${brl(vendidas.reduce((s,r)=>s+(+r.valor||0),0))}</div><div class="sub">${vendidas.length} reserva(s) fechada(s)</div></div>
-    <div class="card"><div class="rot">Dinheiro que entrou este mês</div><div class="val">${brl(recebido)}</div><div class="sub">Despesas: ${brl(desp)} · Sobra: ${brl(recebido-desp)}</div></div>
-    <div class="card"><div class="rot">Ainda a receber (todas as reservas)</div><div class="val">${brl(aReceber)}</div><div class="sub">de clientes com festa marcada</div></div>
+    <div class="card"><div class="rot">Vendido este mês</div><div class="val verde">${brl(vendidas.reduce((s,r)=>s+(+r.valor||0),0))}</div><div class="sub">${vendidas.length} reserva(s) fechada(s)</div></div>
+    <div class="card"><div class="rot">Dinheiro que entrou este mês</div><div class="val verde">${brl(recebido)}</div><div class="sub">Despesas: ${brl(desp)} · Sobra: ${brl(recebido-desp)}</div></div>
+    <div class="card"><div class="rot">Ainda a receber (todas as reservas)</div><div class="val vermelho">${brl(aReceber)}</div><div class="sub">de clientes com festa marcada</div></div>
     <div class="card"><div class="rot">Festas neste mês</div><div class="val">${festasMes}</div><div class="sub">Datas ocupadas em ${anoQ}: ${anoCount}</div></div>`;
   document.getElementById('ini-proximas').innerHTML = prox.length ? tabelaReservas(prox.slice(0,8)) : '<div class="vazio-msg">Nenhuma festa marcada ainda. Toque em “+ Nova reserva”.</div>';
   const dev=ativas().filter(r=>falta(r)>0).sort((x,y)=>x.data.localeCompare(y.data));
@@ -611,7 +612,7 @@ function renderAgenda(){
   }
   document.getElementById('cal-area').innerHTML='<div class="cal">'+h+'</div>';
   const valMes=ativas().filter(r=>r.data.startsWith(ymd(calA,calM,1).slice(0,7))).reduce((s,r)=>s+(+r.valor||0),0);
-  document.getElementById('cal-resumo').innerHTML=`<b style="color:var(--ouro)">${ocup}</b> dia(s) reservado(s) · <b style="color:var(--verde)">${nd-ocup}</b> livre(s) · ${brl(valMes)} em festas neste mês`+
+  document.getElementById('cal-resumo').innerHTML=`<b>${ocup}</b> dia(s) reservado(s) · <b style="color:var(--verde)">${nd-ocup}</b> livre(s) · ${brl(valMes)} em festas neste mês`+
     (fdsLivres.length?`<br>Sextas, sábados e domingos ainda livres: ${fdsLivres.join(', ')}`:'');
 }
 function clicarDia(s){
@@ -687,14 +688,14 @@ function checarConflito(){
 function prepararPagForm(){ document.getElementById('p-data').value=hojeStr(); document.getElementById('p-valor').value=''; }
 function renderPags(){
   document.getElementById('mr-pags').innerHTML = pagsTemp.length
-    ? pagsTemp.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(p=>`<div class="pag"><b style="color:var(--ouro)">${brl(p.valor)}</b> <span>${dataBR(p.data)}</span> <span style="color:var(--cinza)">${esc(p.forma)}</span><div class="espaco"></div><button class="btn perigo peq" onclick="remPag('${p.id}')">remover</button></div>`).join('')
+    ? pagsTemp.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(p=>`<div class="pag"><b style="color:var(--verde)">${brl(p.valor)}</b> <span>${dataBR(p.data)}</span> <span style="color:var(--cinza)">${esc(p.forma)}</span><div class="espaco"></div><button class="btn perigo peq" onclick="remPag('${p.id}')">remover</button></div>`).join('')
     : '<div style="color:var(--cinza);font-size:14px">Nenhum pagamento registrado ainda.</div>';
   atualizarResumoPag();
 }
 function atualizarResumoPag(){
   const v=+document.getElementById('r-valor').value||0, p=pagsTemp.reduce((s,x)=>s+(+x.valor||0),0);
   const pct=v?Math.min(100,Math.round(p/v*100)):0;
-  document.getElementById('mr-resumo').innerHTML=`<span>Total: <b>${brl(v)}</b></span><span>Pago: <b>${brl(p)}</b></span><span>Falta: <b>${brl(Math.max(0,v-p))}</b></span><div style="flex-basis:100%"><div class="barra"><div style="width:${pct}%"></div></div></div>`;
+  document.getElementById('mr-resumo').innerHTML=`<span>Total: <b>${brl(v)}</b></span><span>Pago: <b style="color:var(--verde)">${brl(p)}</b></span><span>Falta: <b style="color:${v-p>0?'var(--vermelho)':'var(--verde)'}">${brl(Math.max(0,v-p))}</b></span><div style="flex-basis:100%"><div class="barra"><div style="width:${pct}%"></div></div></div>`;
 }
 function addPagamento(){
   const v=+document.getElementById('p-valor').value, d=document.getElementById('p-data').value;
@@ -760,8 +761,8 @@ function renderFinanceiro(){
   const anoD=db.despesas.filter(d=>d.data.startsWith(A+'')).reduce((s,d)=>s+(+d.valor||0),0);
   const nome=MESES[+fm-1]+' '+fa;
   document.getElementById('fin-cards').innerHTML=`
-    <div class="card"><div class="rot">Vendido em ${nome}</div><div class="val">${brl(tv)}</div><div class="sub">${vendas.length} reserva(s) fechada(s)</div></div>
-    <div class="card"><div class="rot">Entrou em ${nome}</div><div class="val">${brl(te)}</div><div class="sub">${ent.length} pagamento(s)</div></div>
+    <div class="card"><div class="rot">Vendido em ${nome}</div><div class="val verde">${brl(tv)}</div><div class="sub">${vendas.length} reserva(s) fechada(s)</div></div>
+    <div class="card"><div class="rot">Entrou em ${nome}</div><div class="val verde">${brl(te)}</div><div class="sub">${ent.length} pagamento(s)</div></div>
     <div class="card"><div class="rot">Despesas em ${nome}</div><div class="val" style="color:var(--vermelho)">${brl(td)}</div><div class="sub">${desp.length} lançamento(s)</div></div>
     <div class="card"><div class="rot">Sobrou em ${nome}</div><div class="val" style="color:${te-td>=0?'var(--verde)':'var(--vermelho)'}">${brl(te-td)}</div><div class="sub">entrou − despesas</div></div>
     <div class="card"><div class="rot">Ano de ${A}</div><div class="val" style="font-size:20px">${brl(anoV)}</div><div class="sub">vendido · entrou ${brl(anoE)} · despesas ${brl(anoD)}</div></div>`;
