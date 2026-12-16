@@ -96,6 +96,16 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 .mf{background:var(--preto3);border:1px solid var(--linha);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
 .mf.sel{border-color:var(--ouro)}
 .mf b{color:var(--ouro);display:block;font-size:16px}
+.nuvem{font-size:13px;color:var(--cinza);width:100%;text-align:right}
+.nuvem.ok{color:var(--verde)}.nuvem.erro{color:var(--laranja)}
+#login{position:fixed;inset:0;background:radial-gradient(circle at top,#1d1806,#000 70%);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+#login.aberto{display:flex}
+#login .caixa{background:var(--preto2);border:1px solid var(--ouro);border-radius:18px;padding:26px;width:100%;max-width:380px;text-align:center}
+#login .logo{font-size:30px;margin-bottom:18px}
+#login input{margin-bottom:12px;text-align:center}
+#login .btn{width:100%}
+#login a{color:var(--ouro);font-size:14px;cursor:pointer;display:inline-block;margin-top:14px}
+#login .msg{color:var(--laranja);font-size:14px;min-height:20px;margin-bottom:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ouro);color:#000;padding:12px 20px;border-radius:10px;font-weight:700;display:none;z-index:60}
 @media(max-width:640px){
   body{font-size:16px}
@@ -119,6 +129,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
     <button data-aba="financeiro">💰 Financeiro</button>
     <button data-aba="backup">💾 Cópia</button>
   </nav>
+  <div class="nuvem" id="nuvem"></div>
 </header>
 
 <main>
@@ -206,13 +217,18 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
   <section class="aba" id="aba-backup">
     <h2>Cópia de segurança</h2>
     <div class="painel">
-      <p>Os dados ficam guardados <b>neste aparelho, neste navegador</b>. Para não perder nada, salve uma cópia de vez em quando (uma vez por semana, por exemplo) e guarde no WhatsApp, e-mail ou Google Drive.</p>
+      <p id="bk-texto">Os dados ficam guardados <b>neste aparelho, neste navegador</b>. Para não perder nada, salve uma cópia de vez em quando (uma vez por semana, por exemplo) e guarde no WhatsApp, e-mail ou Google Drive.</p>
       <div class="linha">
         <button class="btn" onclick="exportar()">⬇ Baixar cópia dos dados</button>
         <label class="btn sec" style="margin:0;color:var(--ouro)">⬆ Recuperar de uma cópia
           <input type="file" accept=".json,application/json" style="display:none" onchange="importar(event)"></label>
       </div>
       <p style="color:var(--cinza);font-size:14px" id="bk-info"></p>
+    </div>
+    <div class="painel" id="bk-conta" style="display:none">
+      <h3>Conta</h3>
+      <p id="bk-conta-txt" style="margin-top:0"></p>
+      <button class="btn sec" onclick="sair()">Sair desta conta</button>
     </div>
     <div class="painel">
       <h3>Configurações</h3>
@@ -309,6 +325,18 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 
 <div class="toast" id="toast"></div>
 
+<!-- LOGIN -->
+<div id="login">
+  <div class="caixa">
+    <div class="logo">♥ Salão Coração e Festa<small>Entre para ver a agenda</small></div>
+    <div class="msg" id="lg-msg"></div>
+    <input id="lg-email" type="email" placeholder="E-mail" autocomplete="username">
+    <input id="lg-senha" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+    <button class="btn" id="lg-btn" onclick="entrar()">Entrar</button>
+    <a onclick="trocarModoLogin()" id="lg-troca">Primeiro acesso? Criar senha</a>
+  </div>
+</div>
+
 <script>
 // ====== DADOS ======
 const CHAVE = 'salao_coracao_festa_v1';
@@ -319,7 +347,153 @@ function carregar(){
   try{ const d = JSON.parse(localStorage.getItem(CHAVE)); if(d && d.reservas) return d; }catch(e){}
   return {reservas:[], despesas:[], cfg:{valor:'', hini:'14:00', hfim:'22:00'}, ultimoBackup:null};
 }
-function gravar(){ localStorage.setItem(CHAVE, JSON.stringify(db)); }
+function gravar(){ localStorage.setItem(CHAVE, JSON.stringify(db)); if(NUVEM) agendarEnvio(); }
+
+// ====== BANCO ONLINE (Supabase) ======
+// Preencha com o endereço e a chave pública (anon/publishable) do projeto Supabase.
+// Vazio = o sistema funciona só neste aparelho, sem login.
+const SB_URL = '';
+const SB_KEY = '';
+const NUVEM = !!(SB_URL && SB_KEY);
+const CH_SESSAO = 'salao_cf_sessao', CH_SYNC = 'salao_cf_sincronizado';
+let sessao = null, sincronizado = {}, envioTimer = null, enviando = false;
+try{ sessao = JSON.parse(localStorage.getItem(CH_SESSAO)); }catch(e){}
+try{ sincronizado = JSON.parse(localStorage.getItem(CH_SYNC)) || {}; }catch(e){}
+
+function statusNuvem(t, cl){ const e=document.getElementById('nuvem'); e.textContent=t; e.className='nuvem '+(cl||''); }
+async function auth(caminho, corpo){
+  const r = await fetch(SB_URL+'/auth/v1/'+caminho, {method:'POST', headers:{apikey:SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify(corpo)});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Erro '+r.status));
+  return j;
+}
+function guardarSessao(j){
+  sessao = {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Date.now()+(j.expires_in||3600)*1000, user:{id:j.user.id, email:j.user.email}};
+  localStorage.setItem(CH_SESSAO, JSON.stringify(sessao));
+}
+async function tokenValido(){
+  if(!sessao) throw new Error('sem sessão');
+  if(sessao.expires_at - Date.now() < 120000){
+    try{ guardarSessao(await auth('token?grant_type=refresh_token', {refresh_token:sessao.refresh_token})); }
+    catch(e){ if(/fetch|network/i.test(e.message)) throw e; sair(true); throw e; }
+  }
+  return sessao.access_token;
+}
+async function api(metodo, caminho, corpo, extra){
+  const tk = await tokenValido();
+  const r = await fetch(SB_URL+'/rest/v1/'+caminho, {method:metodo, headers:{apikey:SB_KEY, Authorization:'Bearer '+tk, 'Content-Type':'application/json', ...(extra||{})}, body:corpo?JSON.stringify(corpo):undefined});
+  if(r.status===401){ sessao.expires_at=0; throw new Error('sessão expirada'); }
+  if(!r.ok) throw new Error('Erro '+r.status+' '+await r.text());
+  return r.status===204 ? null : r.json().catch(()=>null);
+}
+// cada reserva, despesa e a configuração viram uma linha da tabela "registros"
+function linhasLocais(){
+  const m = {};
+  db.reservas.forEach(r=>m[r.id]={tipo:'reserva', dados:r});
+  db.despesas.forEach(d=>m[d.id]={tipo:'despesa', dados:d});
+  m['cfg'] = {tipo:'cfg', dados:{...db.cfg, ultimoBackup:db.ultimoBackup||null}};
+  return m;
+}
+function temPendencia(){
+  const loc = linhasLocais();
+  for(const id in loc) if(sincronizado[id] !== JSON.stringify(loc[id].dados)) return true;
+  for(const id in sincronizado) if(!loc[id]) return true;
+  return false;
+}
+function agendarEnvio(){ statusNuvem('⏳ Salvando na nuvem...'); clearTimeout(envioTimer); envioTimer=setTimeout(enviar, 600); }
+async function enviar(){
+  if(!sessao) return;
+  if(enviando){ agendarEnvio(); return; }
+  enviando = true;
+  try{
+    const loc = linhasLocais(), dono = sessao.user.id;
+    const mudou = Object.keys(loc).filter(id=>sincronizado[id] !== JSON.stringify(loc[id].dados));
+    const sumiu = Object.keys(sincronizado).filter(id=>!loc[id]);
+    if(mudou.length) await api('POST','registros?on_conflict=dono,id', mudou.map(id=>({dono, id, tipo:loc[id].tipo, dados:loc[id].dados, atualizado_em:new Date().toISOString()})), {Prefer:'resolution=merge-duplicates,return=minimal'});
+    if(sumiu.length) await api('DELETE','registros?id=in.('+sumiu.map(encodeURIComponent).join(',')+')', null, {Prefer:'return=minimal'});
+    mudou.forEach(id=>sincronizado[id]=JSON.stringify(loc[id].dados));
+    sumiu.forEach(id=>delete sincronizado[id]);
+    localStorage.setItem(CH_SYNC, JSON.stringify(sincronizado));
+    statusNuvem('☁ Tudo salvo na nuvem','ok');
+  }catch(e){
+    console.warn(e); statusNuvem('⚠ Sem conexão — os dados estão guardados no aparelho e serão enviados assim que a internet voltar','erro');
+    clearTimeout(envioTimer); envioTimer=setTimeout(enviar, 15000);
+  }finally{ enviando = false; }
+}
+async function baixar(){
+  if(!sessao || enviando) return;
+  try{
+    if(temPendencia()) await enviar();
+    if(temPendencia()) return;
+    const rows = await api('GET','registros?select=id,tipo,dados');
+    const primeira = !Object.keys(sincronizado).length;
+    const novo = {reservas:[], despesas:[], cfg:db.cfg, ultimoBackup:db.ultimoBackup};
+    const s = {};
+    rows.forEach(r=>{
+      s[r.id] = JSON.stringify(r.dados);
+      if(r.tipo==='reserva') novo.reservas.push(r.dados);
+      else if(r.tipo==='despesa') novo.despesas.push(r.dados);
+      else if(r.tipo==='cfg'){ const {ultimoBackup, ...c} = r.dados; novo.cfg=c; novo.ultimoBackup=ultimoBackup||null; }
+    });
+    if(primeira){ // primeiro acesso neste aparelho: junta o que já estava aqui com o que está na nuvem
+      db.reservas.forEach(r=>{ if(!s[r.id]) novo.reservas.push(r); });
+      db.despesas.forEach(d=>{ if(!s[d.id]) novo.despesas.push(d); });
+      if(!s['cfg']) novo.cfg = db.cfg;
+    }
+    const antes = JSON.stringify(db);
+    db = novo; sincronizado = s;
+    localStorage.setItem(CH_SYNC, JSON.stringify(sincronizado));
+    localStorage.setItem(CHAVE, JSON.stringify(db));
+    if(temPendencia()) await enviar(); else statusNuvem('☁ Tudo salvo na nuvem','ok');
+    if(JSON.stringify(db)!==antes && !document.querySelector('.fundo.aberto')) renderTudo();
+  }catch(e){ console.warn(e); if(sessao) statusNuvem('⚠ Sem conexão — mostrando os dados guardados no aparelho','erro'); }
+}
+let modoCriar = false;
+function trocarModoLogin(){
+  modoCriar = !modoCriar;
+  document.getElementById('lg-btn').textContent = modoCriar ? 'Criar minha senha' : 'Entrar';
+  document.getElementById('lg-troca').textContent = modoCriar ? 'Já tenho senha — entrar' : 'Primeiro acesso? Criar senha';
+  document.getElementById('lg-msg').textContent = modoCriar ? 'Escolha uma senha com pelo menos 6 letras ou números.' : '';
+}
+async function entrar(){
+  const email = document.getElementById('lg-email').value.trim(), senha = document.getElementById('lg-senha').value;
+  const msg = document.getElementById('lg-msg');
+  if(!email || !senha){ msg.textContent='Digite o e-mail e a senha.'; return; }
+  msg.textContent='Aguarde...';
+  try{
+    if(modoCriar){
+      const j = await auth('signup', {email, password:senha});
+      if(!j.access_token){ msg.textContent='Pronto! Abra seu e-mail, clique no link de confirmação e depois volte aqui para entrar.'; trocarModoLogin(); return; }
+      guardarSessao(j);
+    } else guardarSessao(await auth('token?grant_type=password', {email, password:senha}));
+    if(localStorage.getItem('salao_cf_ultimo_usuario') && localStorage.getItem('salao_cf_ultimo_usuario')!==sessao.user.id){
+      // outra conta neste aparelho: não mistura os dados
+      db = {reservas:[], despesas:[], cfg:{valor:'', hini:'14:00', hfim:'22:00'}, ultimoBackup:null}; sincronizado = {};
+    }
+    localStorage.setItem('salao_cf_ultimo_usuario', sessao.user.id);
+    document.getElementById('login').classList.remove('aberto');
+    msg.textContent=''; document.getElementById('lg-senha').value='';
+    await baixar(); renderTudo();
+  }catch(e){
+    msg.textContent = /invalid login/i.test(e.message) ? 'E-mail ou senha errados.' :
+      /not confirmed/i.test(e.message) ? 'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.' :
+      /fetch|network/i.test(e.message) ? 'Sem internet. Confira a conexão e tente de novo.' : e.message;
+  }
+}
+function sair(forcado){
+  if(!forcado && temPendencia() && !confirm('Ainda há alterações que não foram para a nuvem. Sair mesmo assim?')) return;
+  sessao = null; localStorage.removeItem(CH_SESSAO);
+  statusNuvem('');
+  document.getElementById('login').classList.add('aberto');
+}
+function iniciarNuvem(){
+  if(!NUVEM) return;
+  if(!sessao){ document.getElementById('login').classList.add('aberto'); return; }
+  baixar();
+  setInterval(()=>{ if(document.visibilityState==='visible') baixar(); }, 30000);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') baixar(); });
+  window.addEventListener('online', ()=>enviar());
+}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
 // ====== UTIL ======
@@ -621,6 +795,11 @@ function excluirDespesa(){ if(despId && confirm('Excluir esta despesa?')){ db.de
 
 // ====== BACKUP / CONFIG ======
 function renderBackup(){
+  document.getElementById('bk-conta').style.display = NUVEM && sessao ? '' : 'none';
+  if(NUVEM && sessao){
+    document.getElementById('bk-conta-txt').innerHTML = 'Conectada como <b>'+esc(sessao.user.email)+'</b>. Os dados ficam salvos na nuvem e aparecem em qualquer celular ou computador em que você entrar com este e-mail.';
+    document.getElementById('bk-texto').innerHTML = 'Os dados já ficam salvos na nuvem. Mesmo assim, você pode baixar uma cópia de vez em quando para guardar no WhatsApp, e-mail ou Google Drive.';
+  }
   document.getElementById('cfg-valor').value=db.cfg.valor||'';
   document.getElementById('cfg-ini').value=db.cfg.hini||'';
   document.getElementById('cfg-fim').value=db.cfg.hfim||'';
@@ -652,6 +831,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
 document.getElementById('r-telefone').addEventListener('input',e=>atualizarZap(e.target.value));
 
 renderTudo();
+iniciarNuvem();
 </script>
 </body>
 </html>
