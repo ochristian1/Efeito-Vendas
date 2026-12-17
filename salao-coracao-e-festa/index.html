@@ -14,39 +14,56 @@
   --texto:#f2f2f2; --cinza:#9b9b9b; --verde:#4cc47a; --vermelho:#ef5f5f; --azul:#6fa8dc;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--preto);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.4}
-header{background:linear-gradient(180deg,#000,#141414);border-bottom:2px solid var(--ouro);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body{margin:0;background:var(--preto);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .logo{font-family:Georgia,"Times New Roman",serif;font-size:26px;color:var(--ouro);letter-spacing:.5px}
 .logo small{display:block;font-family:system-ui,sans-serif;font-size:13px;color:var(--cinza);letter-spacing:2px;text-transform:uppercase}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-nav button{background:transparent;border:1px solid var(--linha);color:var(--texto);padding:10px 14px;border-radius:10px;font-size:16px;cursor:pointer}
-nav button.ativo{background:var(--ouro);color:#000;border-color:var(--ouro);font-weight:700}
-main{max-width:1150px;margin:0 auto;padding:18px}
-h2{font-family:Georgia,serif;color:var(--ouro);font-weight:normal;margin:6px 0 16px;font-size:26px}
-h3{color:var(--texto);margin:0 0 10px;font-size:18px}
+/* ---- menu lateral ---- */
+#lateral{position:fixed;left:0;top:0;bottom:0;width:248px;background:#050505;border-right:1px solid #1f1f1f;display:flex;flex-direction:column;padding:22px 14px 16px;z-index:40;transition:transform .2s}
+#lateral .marca{flex-direction:column;text-align:center;gap:10px;padding:0 6px 20px;border-bottom:1px solid #1f1f1f;margin-bottom:14px}
+#lateral .logo-img{width:84px;height:84px}
+#lateral .logo{font-size:20px}
+#lateral .logo small{font-size:10.5px;letter-spacing:1.6px;margin-top:4px}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav .sec-tit{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#6b6b6b;padding:14px 12px 6px}
+#nav button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:none;border-left:2px solid transparent;color:var(--cinza);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14.5px;font-family:inherit;cursor:pointer;text-align:left}
+#nav button svg{width:18px;height:18px;flex-shrink:0}
+#nav button:hover{background:#121212;color:var(--texto)}
+#nav button.ativo{background:rgba(212,175,55,.09);color:var(--ouro);border-left-color:var(--ouro);font-weight:600}
+.lat-rodape{margin-top:auto;border-top:1px solid #1f1f1f;padding:14px 8px 0;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.lat-rodape a{color:var(--cinza);text-decoration:none;display:flex;align-items:center;gap:8px}
+.lat-rodape a:hover{color:var(--ouro)}
+.lat-rodape svg{width:16px;height:16px}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#topo-mobile{display:none}
+#veu{display:none}
+main{margin-left:248px;padding:30px 36px 40px;max-width:1340px}
+h2{color:var(--texto);font-weight:600;margin:4px 0 18px;font-size:22px;letter-spacing:-.2px}
+.subtit{color:var(--cinza);font-size:13.5px;margin:-12px 0 18px}
+h3{color:var(--texto);margin:0 0 12px;font-size:15px;font-weight:600}
 .aba{display:none}.aba.ativa{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
-.card{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px}
-.card .rot{color:var(--cinza);font-size:14px}
-.card .val{font-size:26px;font-weight:700;color:var(--texto);margin-top:4px}
+.card{background:var(--preto2);border:1px solid var(--linha);border-radius:10px;padding:16px 18px}
+.card .rot{color:var(--cinza);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.card .val{font-size:24px;font-weight:600;color:var(--texto);margin-top:4px}
 .val.verde{color:var(--verde)}.val.vermelho{color:var(--vermelho)}
 .card .sub{color:var(--cinza);font-size:13px;margin-top:2px}
-.painel{background:var(--preto2);border:1px solid var(--linha);border-radius:14px;padding:16px;margin-bottom:18px}
-.btn{background:var(--ouro);color:#000;border:none;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.painel{background:var(--preto2);border:1px solid var(--linha);border-radius:10px;padding:18px;margin-bottom:18px}
+.btn{background:var(--ouro);color:#000;border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px}
+.btn svg{width:16px;height:16px}
 .btn:hover{background:var(--ouro2)}
 .btn.sec{background:transparent;color:var(--ouro);border:1px solid var(--ouro)}
 .btn.perigo{background:transparent;color:var(--vermelho);border:1px solid var(--vermelho)}
-.btn.peq{padding:7px 12px;font-size:14px}
+.btn.peq{padding:7px 12px;font-size:13px}
 .linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .espaco{flex:1}
-input,select,textarea{background:var(--preto3);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;font-family:inherit}
+input,select,textarea{background:var(--preto3);color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:9px 12px;font-size:15px;width:100%;font-family:inherit}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ouro)}
-label{display:block;font-size:14px;color:var(--cinza);margin-bottom:4px}
+label{display:block;font-size:12.5px;color:var(--cinza);margin-bottom:5px}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .campo{margin-bottom:4px}
 /* calendário */
 .cal-topo{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.cal-topo .mes{font-family:Georgia,serif;font-size:24px;color:var(--ouro);min-width:220px;text-align:center}
+.cal-topo .mes{font-size:20px;font-weight:600;color:var(--texto);min-width:200px;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal .dsem{text-align:center;color:var(--cinza);font-size:13px;padding:4px 0;text-transform:uppercase}
 .dia{min-height:86px;background:var(--preto2);border:1px solid var(--linha);border-radius:10px;padding:6px;cursor:pointer;position:relative;overflow:hidden}
@@ -66,7 +83,7 @@ label{display:block;font-size:14px;color:var(--cinza);margin-bottom:4px}
 .ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .mini{background:var(--preto2);border:1px solid var(--linha);border-radius:12px;padding:10px;cursor:pointer}
 .mini:hover{border-color:var(--ouro)}
-.mini .t{display:flex;justify-content:space-between;color:var(--texto);font-family:Georgia,serif;font-size:18px;margin-bottom:6px}
+.mini .t{display:flex;justify-content:space-between;color:var(--texto);font-size:15px;font-weight:600;margin-bottom:6px}
 .mini .t span{font-family:system-ui;font-size:12px;color:var(--cinza)}
 .mini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px;text-align:center}
 .mini .g div{padding:3px 0;border-radius:4px}
@@ -87,8 +104,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 /* modal */
 .fundo{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto;z-index:50}
 .fundo.aberto{display:flex}
-.modal{background:var(--preto2);border:1px solid var(--ouro);border-radius:16px;padding:20px;width:100%;max-width:720px}
-.modal h2{margin-top:0}
+.modal{background:var(--preto2);border:1px solid #3a3320;border-radius:12px;padding:20px;width:100%;max-width:720px}
+.modal h2{margin-top:0;color:var(--ouro)}
 .pags{margin-top:10px}
 .pag{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #262626;flex-wrap:wrap}
 .resumo-pag{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:15px}
@@ -102,10 +119,9 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 .mf b{color:var(--texto);display:block;font-size:16px}
 .marca{display:flex;align-items:center;gap:12px}
 .logo-img{width:72px;height:72px;border-radius:50%;border:2px solid var(--ouro);box-shadow:0 0 14px rgba(212,175,55,.25);flex-shrink:0}
-@media(max-width:640px){.logo-img{width:52px;height:52px}.logo{font-size:22px}}
-.logo .insta{color:var(--ouro);text-decoration:none;letter-spacing:0;text-transform:none}
-.logo .insta:hover{text-decoration:underline}
-.nuvem{font-size:13px;color:var(--cinza);width:100%;text-align:right}
+.nuvem{font-size:12px;color:var(--cinza);display:flex;align-items:center;gap:7px;line-height:1.3}
+.nuvem:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.nuvem:empty{display:none}
 .nuvem.ok{color:var(--verde)}.nuvem.erro{color:var(--vermelho)}
 #login{position:fixed;inset:0;background:radial-gradient(circle at top,#1d1806,#000 70%);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
 #login.aberto{display:flex}
@@ -115,11 +131,41 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 #login .btn{width:100%}
 #login a{color:var(--ouro);font-size:14px;cursor:pointer;display:inline-block;margin-top:14px}
 #login .msg{color:var(--vermelho);font-size:14px;min-height:20px;margin-bottom:8px}
+.ct-grade{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:18px;align-items:start}
+@media(max-width:1100px){.ct-grade{grid-template-columns:1fr}}
+.ct-form .grade{grid-template-columns:1fr 1fr;gap:10px}
+.ct-form .cheio{grid-column:1/-1}
+.ct-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.papel-wrap{background:#1a1a1a;border:1px solid var(--linha);border-radius:10px;padding:22px;overflow:auto;max-height:calc(100vh - 140px);position:sticky;top:20px}
+.papel{background:#fff;color:#1a1a1a;max-width:780px;margin:0 auto;padding:56px 64px;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.65;box-shadow:0 6px 30px rgba(0,0,0,.5);border-radius:2px}
+.papel .ct-logo{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 18px}
+.papel .ct-corpo{white-space:pre-wrap}
+.papel .ct-tit{font-weight:700}
+.papel .ct-centro{text-align:center;display:block;font-size:16px;letter-spacing:.5px}
+.papel b{font-weight:700}
+.ct-vazio{color:#b00;background:#fde8e8;padding:0 3px;border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{background:var(--preto3);border:1px solid var(--linha);color:var(--texto);border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--ouro);color:var(--ouro)}
+details.painel summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details.painel summary::-webkit-details-marker{display:none}
+details.painel summary:after{content:"Abrir";margin-left:auto;color:var(--ouro);font-size:13px;font-weight:500}
+details.painel[open] summary:after{content:"Fechar"}
+.dica{color:var(--cinza);font-size:13px;margin:6px 0 0}
+@media(max-width:640px){.papel{padding:28px 22px;font-size:13.5px}.ct-form .grade{grid-template-columns:1fr}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ouro);color:#000;padding:12px 20px;border-radius:10px;font-weight:700;display:none;z-index:60}
+@media(max-width:900px){
+  #lateral{transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.8)}
+  body.menu-aberto #lateral{transform:none}
+  body.menu-aberto #veu{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35}
+  #topo-mobile{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:#050505;border-bottom:1px solid #1f1f1f;padding:10px 14px}
+  #topo-mobile .logo-img{width:38px;height:38px;border-width:1px}
+  #topo-mobile .logo{font-size:18px}
+  #topo-mobile button{background:transparent;border:1px solid var(--linha);color:var(--texto);border-radius:8px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #topo-mobile button svg{width:20px;height:20px}
+  main{margin-left:0;padding:18px 14px 30px}
+}
 @media(max-width:640px){
-  body{font-size:16px}
-  nav{margin-left:0;width:100%}
-  nav button{flex:1;padding:10px 6px;font-size:14px}
   .dia{min-height:58px;padding:4px}
   .dia .ev{font-size:10px}
   .dia .livre{display:none}
@@ -129,25 +175,37 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
 </style>
 </head>
 <body>
-<header>
+<div id="topo-mobile">
+  <button onclick="document.body.classList.toggle('menu-aberto')" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <img class="logo-img" src="logo.png" alt="">
+  <div class="logo">Coração Em Festa</div>
+</div>
+<div id="veu" onclick="document.body.classList.remove('menu-aberto')"></div>
+<aside id="lateral">
   <div class="marca">
-  <img class="logo-img" src="logo.png" alt="Espaço Coração Em Festa">
-  <div class="logo">Coração Em Festa<small>Controle de reservas e financeiro · <a class="insta" href="https://www.instagram.com/espacocoracaoemfesta/" target="_blank" rel="noopener">@espacocoracaoemfesta</a></small></div>
+    <img class="logo-img" src="logo.png" alt="Espaço Coração Em Festa">
+    <div class="logo">Coração Em Festa<small>Gestão de eventos</small></div>
   </div>
   <nav id="nav">
-    <button data-aba="inicio" class="ativo">🏠 Início</button>
-    <button data-aba="agenda">📅 Agenda</button>
-    <button data-aba="reservas">📋 Reservas</button>
-    <button data-aba="financeiro">💰 Financeiro</button>
-    <button data-aba="backup">💾 Cópia</button>
+    <div class="sec-tit">Geral</div>
+    <button data-aba="inicio" class="ativo"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Painel</button>
+    <button data-aba="agenda"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</button>
+    <button data-aba="reservas"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>Reservas</button>
+    <div class="sec-tit">Gestão</div>
+    <button data-aba="financeiro"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</button>
+    <button data-aba="contratos"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Contratos</button>
+    <button data-aba="backup"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Configurações</button>
   </nav>
-  <div class="nuvem" id="nuvem"></div>
-</header>
+  <div class="lat-rodape">
+    <div class="nuvem" id="nuvem"></div>
+    <a href="https://www.instagram.com/espacocoracaoemfesta/" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@espacocoracaoemfesta</a>
+  </div>
+</aside>
 
 <main>
   <!-- INÍCIO -->
   <section class="aba ativa" id="aba-inicio">
-    <div class="linha"><h2 id="ini-titulo">Resumo do mês</h2><div class="espaco"></div>
+    <div class="linha"><h2 id="ini-titulo">Painel</h2><div class="espaco"></div>
       <button class="btn" onclick="novaReserva()">+ Nova reserva</button></div>
     <div class="cards" id="ini-cards"></div>
     <div class="painel">
@@ -163,9 +221,9 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
   <!-- AGENDA -->
   <section class="aba" id="aba-agenda">
     <div class="cal-topo">
-      <button class="btn sec" onclick="mudarMes(-1)">◀</button>
+      <button class="btn sec" onclick="mudarMes(-1)" aria-label="Mês anterior"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="mes" id="cal-mes"></div>
-      <button class="btn sec" onclick="mudarMes(1)">▶</button>
+      <button class="btn sec" onclick="mudarMes(1)" aria-label="Próximo mês"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
       <div class="espaco"></div>
       <button class="btn sec peq" id="btn-vista" onclick="trocarVista()">Ver o ano inteiro</button>
       <button class="btn peq" onclick="novaReserva()">+ Nova reserva</button>
@@ -225,14 +283,62 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
     </div>
   </section>
 
+  <!-- CONTRATOS -->
+  <section class="aba" id="aba-contratos">
+    <h2>Contratos</h2>
+    <p class="subtit">Escolha a reserva ou digite o nome do cliente. O restante do contrato continua igual ao seu modelo.</p>
+    <div class="ct-grade">
+      <div class="painel ct-form">
+        <h3>Dados do contrato</h3>
+        <div class="grade">
+          <div class="cheio"><label>Reserva</label><select id="ct-reserva" onchange="escolherReservaContrato(this.value)"></select></div>
+          <div class="cheio"><label>Nome do cliente *</label><input id="ct-nome" oninput="previaContrato()"></div>
+          <div><label>CPF</label><input id="ct-cpf" oninput="previaContrato()" inputmode="numeric"></div>
+          <div><label>RG</label><input id="ct-rg" oninput="previaContrato()"></div>
+          <div class="cheio"><label>Endereço</label><input id="ct-endereco" oninput="previaContrato()"></div>
+          <div><label>Telefone</label><input id="ct-telefone" oninput="previaContrato()"></div>
+          <div><label>Tipo de festa</label><input id="ct-tipo" oninput="previaContrato()"></div>
+          <div><label>Data da festa</label><input id="ct-data" type="date" oninput="previaContrato()"></div>
+          <div><label>Convidados</label><input id="ct-convidados" type="number" min="0" oninput="previaContrato()"></div>
+          <div><label>Início</label><input id="ct-hini" type="time" oninput="previaContrato()"></div>
+          <div><label>Término</label><input id="ct-hfim" type="time" oninput="previaContrato()"></div>
+          <div><label>Valor total (R$)</label><input id="ct-valor" type="number" step="0.01" min="0" oninput="previaContrato()"></div>
+          <div><label>Sinal pago (R$)</label><input id="ct-sinal" type="number" step="0.01" min="0" oninput="previaContrato()"></div>
+          <div class="cheio"><label>Condições especiais</label><textarea id="ct-condicoes" rows="4" oninput="previaContrato()" placeholder="Ex.: decoração inclusa; liberação do espaço às 15h para montagem; pagamento do restante em 2x."></textarea></div>
+        </div>
+        <div class="ct-acoes">
+          <button class="btn" onclick="imprimirContrato()">Imprimir / salvar PDF</button>
+          <button class="btn sec" onclick="copiarContrato()">Copiar texto</button>
+          <button class="btn sec" onclick="limparContrato()">Limpar</button>
+        </div>
+        <p class="dica" id="ct-info"></p>
+      </div>
+      <div class="papel-wrap"><div class="papel" id="ct-papel"></div></div>
+    </div>
+
+    <details class="painel" id="ct-modelo-box" style="margin-top:18px">
+      <summary>Modelo do contrato <span id="ct-modelo-status" style="color:var(--cinza);font-weight:400;font-size:13px"></span></summary>
+      <p class="dica">Cole aqui o texto do seu contrato ou carregue o arquivo (Word .docx ou .txt). Onde cada informação deve entrar, coloque o campo entre colchetes, por exemplo <b>[NOME DO CLIENTE]</b>. Clique num campo abaixo para inserir onde está o cursor.</p>
+      <div class="chips" id="ct-chips"></div>
+      <textarea id="ct-modelo" rows="18" style="font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.5"></textarea>
+      <div class="ct-acoes">
+        <button class="btn" onclick="salvarModeloContrato()">Salvar modelo</button>
+        <label class="btn sec" style="margin:0">Carregar arquivo (.docx ou .txt)
+          <input type="file" accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none" onchange="carregarArquivoModelo(event)"></label>
+        <button class="btn sec" onclick="restaurarModeloPadrao()">Voltar ao modelo de exemplo</button>
+      </div>
+    </details>
+  </section>
+
   <!-- BACKUP -->
   <section class="aba" id="aba-backup">
-    <h2>Cópia de segurança</h2>
+    <h2>Configurações</h2>
+    <h3 style="margin-top:-4px">Cópia de segurança</h3>
     <div class="painel">
       <p id="bk-texto">Os dados ficam guardados <b>neste aparelho, neste navegador</b>. Para não perder nada, salve uma cópia de vez em quando (uma vez por semana, por exemplo) e guarde no WhatsApp, e-mail ou Google Drive.</p>
       <div class="linha">
-        <button class="btn" onclick="exportar()">⬇ Baixar cópia dos dados</button>
-        <label class="btn sec" style="margin:0;color:var(--ouro)">⬆ Recuperar de uma cópia
+        <button class="btn" onclick="exportar()">Baixar cópia dos dados</button>
+        <label class="btn sec" style="margin:0;color:var(--ouro)">Recuperar de uma cópia
           <input type="file" accept=".json,application/json" style="display:none" onchange="importar(event)"></label>
       </div>
       <p style="color:var(--cinza);font-size:14px" id="bk-info"></p>
@@ -296,6 +402,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#1b1b1b}
     <div class="linha" style="margin-top:16px">
       <button class="btn perigo" id="mr-excluir" onclick="excluirReserva()">Excluir</button>
       <a class="btn sec" id="mr-zap" target="_blank" style="text-decoration:none">WhatsApp</a>
+      <button class="btn sec" id="mr-contrato" onclick="contratoDaReserva()">Gerar contrato</button>
       <div class="espaco"></div>
       <button class="btn sec" onclick="fechar('m-reserva')">Fechar</button>
       <button class="btn" onclick="salvarReserva()">Salvar</button>
@@ -417,7 +524,7 @@ function temPendencia(){
   for(const id in sincronizado) if(!loc[id]) return true;
   return false;
 }
-function agendarEnvio(){ statusNuvem('⏳ Salvando na nuvem...'); clearTimeout(envioTimer); envioTimer=setTimeout(enviar, 600); }
+function agendarEnvio(){ statusNuvem('Salvando...'); clearTimeout(envioTimer); envioTimer=setTimeout(enviar, 600); }
 async function enviar(){
   if(!sessao) return;
   if(enviando){ agendarEnvio(); return; }
@@ -431,9 +538,9 @@ async function enviar(){
     mudou.forEach(id=>sincronizado[id]=JSON.stringify(loc[id].dados));
     sumiu.forEach(id=>delete sincronizado[id]);
     localStorage.setItem(CH_SYNC, JSON.stringify(sincronizado));
-    statusNuvem('☁ Tudo salvo na nuvem','ok');
+    statusNuvem('Sincronizado','ok');
   }catch(e){
-    console.warn(e); statusNuvem('⚠ Sem conexão — os dados estão guardados no aparelho e serão enviados assim que a internet voltar','erro');
+    console.warn(e); statusNuvem('Sem conexão — salvo no aparelho, envio pendente','erro');
     clearTimeout(envioTimer); envioTimer=setTimeout(enviar, 15000);
   }finally{ enviando = false; }
 }
@@ -461,9 +568,9 @@ async function baixar(){
     db = novo; sincronizado = s;
     localStorage.setItem(CH_SYNC, JSON.stringify(sincronizado));
     localStorage.setItem(CHAVE, JSON.stringify(db));
-    if(temPendencia()) await enviar(); else statusNuvem('☁ Tudo salvo na nuvem','ok');
+    if(temPendencia()) await enviar(); else statusNuvem('Sincronizado','ok');
     if(JSON.stringify(db)!==antes && !document.querySelector('.fundo.aberto')) renderTudo();
-  }catch(e){ console.warn(e); if(sessao) statusNuvem('⚠ Sem conexão — mostrando os dados guardados no aparelho','erro'); }
+  }catch(e){ console.warn(e); if(sessao) statusNuvem('Sem conexão — exibindo dados do aparelho','erro'); }
 }
 let modoCriar = false;
 function trocarModoLogin(){
@@ -533,23 +640,24 @@ function reservasDoDia(s){ return ativas().filter(r=>r.data===s); }
 function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2200); }
 const STATUS = {confirmada:'Confirmada', pre:'Pré-reserva', cancelada:'Cancelada'};
 function seloStatus(r){ return `<span class="selo s-${r.status}">${STATUS[r.status]}</span>`; }
-function seloPag(r){ const f=falta(r); return f<=0 ? '<span class="s-pago">✔ Pago</span>' : `<span class="s-falta">Falta ${brl(f)}</span>`; }
+function seloPag(r){ const f=falta(r); return f<=0 ? '<span class="s-pago">Pago</span>' : `<span class="s-falta">Falta ${brl(f)}</span>`; }
 function zap(tel){ const n=String(tel||'').replace(/\D/g,''); if(!n) return ''; return 'https://wa.me/'+(n.length<=11?'55'+n:n); }
 
 // ====== NAVEGAÇÃO ======
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>abrirAba(b.dataset.aba));
 function abrirAba(a){
+  document.body.classList.remove('menu-aberto');
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.aba===a));
   document.querySelectorAll('.aba').forEach(s=>s.classList.toggle('ativa',s.id==='aba-'+a));
   renderTudo();
   window.scrollTo(0,0);
 }
-function renderTudo(){ renderInicio(); renderAgenda(); renderReservas(); renderFinanceiro(); renderBackup(); }
+function renderTudo(){ renderInicio(); renderAgenda(); renderReservas(); renderFinanceiro(); renderContratos(); renderBackup(); }
 
 // ====== INÍCIO ======
 function renderInicio(){
   const d=new Date(), a=d.getFullYear(), m=d.getMonth(), pref=ymd(a,m,1).slice(0,7);
-  document.getElementById('ini-titulo').textContent='Resumo de '+MESES[m]+' de '+a;
+  document.getElementById('ini-titulo').textContent='Painel · '+MESES[m]+' de '+a;
   const vendidas=ativas().filter(r=>(r.dataVenda||'').startsWith(pref));
   const recebido=db.reservas.flatMap(r=>r.pagamentos||[]).filter(p=>(p.data||'').startsWith(pref)).reduce((s,p)=>s+(+p.valor||0),0);
   const desp=db.despesas.filter(x=>(x.data||'').startsWith(pref)).reduce((s,x)=>s+(+x.valor||0),0);
@@ -565,7 +673,7 @@ function renderInicio(){
     <div class="card"><div class="rot">Festas neste mês</div><div class="val">${festasMes}</div><div class="sub">Datas ocupadas em ${anoQ}: ${anoCount}</div></div>`;
   document.getElementById('ini-proximas').innerHTML = prox.length ? tabelaReservas(prox.slice(0,8)) : '<div class="vazio-msg">Nenhuma festa marcada ainda. Toque em “+ Nova reserva”.</div>';
   const dev=ativas().filter(r=>falta(r)>0).sort((x,y)=>x.data.localeCompare(y.data));
-  document.getElementById('ini-devendo').innerHTML = dev.length ? tabelaReservas(dev) : '<div class="vazio-msg">Ninguém devendo. 👏</div>';
+  document.getElementById('ini-devendo').innerHTML = dev.length ? tabelaReservas(dev) : '<div class="vazio-msg">Nenhum pagamento pendente.</div>';
 }
 
 function tabelaReservas(lista){
@@ -695,7 +803,7 @@ function atualizarZap(tel){ const a=document.getElementById('mr-zap'), u=zap(tel
 function checarConflito(){
   const s=document.getElementById('r-data').value, box=document.getElementById('mr-aviso');
   const outros=s?reservasDoDia(s).filter(r=>r.id!==editId):[];
-  box.innerHTML = outros.length ? `<div class="aviso">⚠ Atenção: este dia já tem reserva de <b>${outros.map(r=>esc(r.cliente)+' ('+(r.hini||'?')+' – '+(r.hfim||'?')+')').join(', ')}</b>.</div>` : '';
+  box.innerHTML = outros.length ? `<div class="aviso">Atenção: este dia já tem reserva de <b>${outros.map(r=>esc(r.cliente)+' ('+(r.hini||'?')+' – '+(r.hfim||'?')+')').join(', ')}</b>.</div>` : '';
 }
 function prepararPagForm(){ document.getElementById('p-data').value=hojeStr(); document.getElementById('p-valor').value=''; }
 function renderPags(){
@@ -734,7 +842,7 @@ function salvarReserva(){
     convidados:g('convidados'), valor:+g('valor')||0, dataVenda:g('venda')||hojeStr(), status:g('status'), obs:g('obs'), pagamentos:pagsTemp };
   if(editId){ const i=db.reservas.findIndex(x=>x.id===editId); db.reservas[i]={...db.reservas[i],...r}; }
   else db.reservas.push({...r,criadoEm:new Date().toISOString()});
-  gravar(); fechar('m-reserva'); renderTudo(); toast('Reserva salva ✔');
+  gravar(); fechar('m-reserva'); renderTudo(); toast('Reserva salva');
 }
 function excluirReserva(){
   if(!editId) return;
@@ -811,9 +919,208 @@ function salvarDespesa(){
   if(!d.data) return alert('Escolha a data.'); if(d.valor<=0) return alert('Digite o valor.'); if(!d.descricao) return alert('Escreva a descrição.');
   if(despId){ const i=db.despesas.findIndex(x=>x.id===despId); db.despesas[i]=d; } else db.despesas.push(d);
   finMes=d.data.slice(0,7); document.getElementById('fin-ano').value=d.data.slice(0,4);
-  gravar(); fechar('m-despesa'); renderTudo(); toast('Despesa salva ✔');
+  gravar(); fechar('m-despesa'); renderTudo(); toast('Despesa salva');
 }
 function excluirDespesa(){ if(despId && confirm('Excluir esta despesa?')){ db.despesas=db.despesas.filter(x=>x.id!==despId); gravar(); fechar('m-despesa'); renderTudo(); } }
+
+
+// ====== CONTRATOS ======
+const CAMPOS_CT = [
+  ['NOME DO CLIENTE','nome'],['CPF','cpf'],['RG','rg'],['ENDEREÇO','endereco'],['TELEFONE','telefone'],
+  ['TIPO DE FESTA','tipo'],['DATA DA FESTA','data'],['HORÁRIO DE INÍCIO','hini'],['HORÁRIO DE TÉRMINO','hfim'],['CONVIDADOS','convidados'],
+  ['VALOR TOTAL','valor'],['VALOR POR EXTENSO','extenso'],['SINAL PAGO','sinal'],['VALOR RESTANTE','restante'],
+  ['CONDIÇÕES ESPECIAIS','condicoes'],['DATA DE HOJE','hoje']];
+const MODELO_PADRAO = `CONTRATO DE LOCAÇÃO DE ESPAÇO PARA EVENTOS
+
+CONTRATADA: Espaço Coração Em Festa, neste ato representado por sua proprietária.
+
+CONTRATANTE: [NOME DO CLIENTE], inscrito(a) no CPF sob o nº [CPF], RG nº [RG], residente em [ENDEREÇO], telefone [TELEFONE].
+
+As partes acima identificadas têm entre si justo e contratado o presente contrato de locação de espaço para eventos, que se regerá pelas cláusulas a seguir.
+
+CLÁUSULA 1ª – DO OBJETO
+O presente contrato tem como objeto a locação do Espaço Coração Em Festa para a realização de evento do tipo [TIPO DE FESTA], no dia [DATA DA FESTA], das [HORÁRIO DE INÍCIO] às [HORÁRIO DE TÉRMINO], para até [CONVIDADOS] convidados.
+
+CLÁUSULA 2ª – DO VALOR E DO PAGAMENTO
+Pela locação, o(a) CONTRATANTE pagará o valor total de [VALOR TOTAL] ([VALOR POR EXTENSO]). Até a presente data foi pago o valor de [SINAL PAGO] a título de sinal, restando [VALOR RESTANTE], a ser quitado até a data do evento.
+
+CLÁUSULA 3ª – DO HORÁRIO
+O horário contratado deverá ser respeitado. A permanência além do horário combinado poderá ser cobrada à parte, conforme acordo entre as partes.
+
+CLÁUSULA 4ª – DA CONSERVAÇÃO DO ESPAÇO
+O(A) CONTRATANTE se responsabiliza por eventuais danos causados ao espaço, aos móveis e aos equipamentos durante o evento, por si, por seus convidados ou por fornecedores contratados.
+
+CLÁUSULA 5ª – DO CANCELAMENTO
+Em caso de desistência por parte do(a) CONTRATANTE, o valor pago a título de sinal não será devolvido.
+
+CLÁUSULA 6ª – DAS CONDIÇÕES ESPECIAIS
+[CONDIÇÕES ESPECIAIS]
+
+E, por estarem de acordo, as partes assinam o presente contrato em duas vias de igual teor.
+
+[DATA DE HOJE]
+
+
+_______________________________________
+Espaço Coração Em Festa – CONTRATADA
+
+
+_______________________________________
+[NOME DO CLIENTE] – CONTRATANTE`;
+
+function modeloAtual(){ return db.cfg.modeloContrato || MODELO_PADRAO; }
+function dataExtensa(s){ if(!s) return ''; const [a,m,d]=s.split('-').map(Number); return d+' de '+MESES[m-1].toLowerCase()+' de '+a; }
+function extensoInt(n){
+  const u=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999=n=>{ if(n===100) return 'cem'; const p=[], ce=Math.floor(n/100), r=n%100; if(ce) p.push(c[ce]);
+    if(r) p.push(r<20?u[r]:(r%10?d[Math.floor(r/10)]+' e '+u[r%10]:d[r/10])); return p.join(' e '); };
+  if(!n) return 'zero';
+  const mi=Math.floor(n/1e6), mil=Math.floor(n%1e6/1000), r=n%1000, partes=[];
+  if(mi) partes.push(mi===1?'um milhão':ate999(mi)+' milhões');
+  if(mil) partes.push(mil===1?'mil':ate999(mil)+' mil');
+  if(r) partes.push(ate999(r));
+  let t=partes[0];
+  for(let i=1;i<partes.length;i++){ const ultimo=i===partes.length-1; t+=(ultimo && (r<100||r%100===0||!r)?' e ':' ')+partes[i]; }
+  return t;
+}
+function porExtenso(v){
+  const tot=Math.round((+v||0)*100), reais=Math.floor(tot/100), cent=tot%100; let t='';
+  if(reais||!cent) t=extensoInt(reais)+(reais===1?' real':(reais>=1e6&&reais%1e6===0?' de reais':' reais'));
+  if(cent) t+=(t?' e ':'')+extensoInt(cent)+(cent===1?' centavo':' centavos');
+  return t;
+}
+function valoresContrato(){
+  const g=id=>document.getElementById('ct-'+id).value.trim();
+  const valor=+g('valor')||0, sinal=+g('sinal')||0, temValor=g('valor')!=='';
+  return { nome:g('nome'), cpf:g('cpf'), rg:g('rg'), endereco:g('endereco'), telefone:g('telefone'), tipo:g('tipo'),
+    data:dataExtensa(g('data')), hini:g('hini'), hfim:g('hfim'), convidados:g('convidados'),
+    valor:temValor?brl(valor):'', extenso:temValor?porExtenso(valor):'', sinal:g('sinal')!==''?brl(sinal):(temValor?brl(0):''),
+    restante:temValor?brl(Math.max(0,valor-sinal)):'', condicoes:g('condicoes')||'Não há.', hoje:dataExtensa(hojeStr()) };
+}
+function preencherModelo(html, imprimir){
+  const v=valoresContrato();
+  let linhas=modeloAtual().split('\n'), primeira=true;
+  const saida=linhas.map(l=>{
+    if(!html){ let x=l; for(const [nome,k] of CAMPOS_CT) x=x.split('['+nome+']').join(v[k]||'____________'); return x; }
+    let t=esc(l);
+    const titulo = l.trim().length>2 && !/\[/.test(l) && l.length<110 && l===l.toUpperCase() && /[A-ZÀ-Ú]/.test(l);
+    for(const [nome,k] of CAMPOS_CT){
+      const val=v[k];
+      t=t.split(esc('['+nome+']')).join(val?'<b>'+esc(val)+'</b>':(imprimir?'____________':'<span class="ct-vazio">'+esc('['+nome+']')+'</span>'));
+    }
+    if(titulo){ const cls = primeira ? 'ct-tit ct-centro' : 'ct-tit'; primeira=false; return '<span class="'+cls+'">'+t+'</span>'; }
+    if(l.trim()) primeira=false;
+    return t;
+  });
+  return saida.join('\n');
+}
+function previaContrato(){
+  const box=document.getElementById('ct-papel'); if(!box) return;
+  box.innerHTML='<img class="ct-logo" src="logo.png" alt=""><div class="ct-corpo">'+preencherModelo(true)+'</div>';
+  const faltam=CAMPOS_CT.filter(([nome,k])=>modeloAtual().includes('['+nome+']') && !valoresContrato()[k]).map(([n])=>n.toLowerCase());
+  document.getElementById('ct-info').textContent = faltam.length ? 'Campos ainda em branco (marcados em vermelho): '+faltam.join(', ')+'.' : 'Todos os campos do modelo estão preenchidos.';
+}
+function renderContratos(){
+  const sel=document.getElementById('ct-reserva'), atual=sel.value;
+  const lista=ativas().slice().sort((a,b)=>a.data.localeCompare(b.data));
+  sel.innerHTML='<option value="">Sem reserva (preencher à mão)</option>'+lista.map(r=>`<option value="${r.id}">${dataBR(r.data)} · ${esc(r.cliente)} · ${esc(r.tipo)}</option>`).join('');
+  sel.value=lista.some(r=>r.id===atual)?atual:'';
+  const chips=document.getElementById('ct-chips');
+  if(!chips.innerHTML) chips.innerHTML=CAMPOS_CT.map(([n])=>`<button class="chip" type="button" onclick="inserirCampo('${n}')">[${n}]</button>`).join('');
+  const ed=document.getElementById('ct-modelo');
+  if(document.activeElement!==ed && !ed.dataset.editando) ed.value=modeloAtual();
+  document.getElementById('ct-modelo-status').textContent = db.cfg.modeloContrato ? '· modelo próprio salvo' : '· usando o modelo de exemplo';
+  previaContrato();
+}
+function escolherReservaContrato(id){
+  const r=db.reservas.find(x=>x.id===id);
+  const set=(k,v)=>document.getElementById('ct-'+k).value=v??'';
+  if(!r){ previaContrato(); return; }
+  set('nome',r.cliente); set('cpf',r.cpf); set('rg',r.rg); set('endereco',r.endereco); set('telefone',r.telefone); set('tipo',r.tipo);
+  set('data',r.data); set('hini',r.hini); set('hfim',r.hfim); set('convidados',r.convidados); set('valor',r.valor); set('sinal',pago(r)||'');
+  set('condicoes',r.condicoes||'');
+  previaContrato();
+}
+function contratoDaReserva(){
+  if(!editId){ alert('Salve a reserva antes de gerar o contrato.'); return; }
+  const id=editId; fechar('m-reserva'); abrirAba('contratos');
+  document.getElementById('ct-reserva').value=id; escolherReservaContrato(id);
+}
+function limparContrato(){
+  ['reserva','nome','cpf','rg','endereco','telefone','tipo','data','convidados','hini','hfim','valor','sinal','condicoes'].forEach(k=>document.getElementById('ct-'+k).value='');
+  previaContrato();
+}
+function guardarDadosNaReserva(){
+  const id=document.getElementById('ct-reserva').value, r=db.reservas.find(x=>x.id===id); if(!r) return;
+  const g=k=>document.getElementById('ct-'+k).value.trim();
+  r.cpf=g('cpf'); r.rg=g('rg'); r.endereco=g('endereco'); r.condicoes=g('condicoes'); r.contratoEm=hojeStr();
+  gravar();
+}
+function imprimirContrato(){
+  if(!document.getElementById('ct-nome').value.trim()){ alert('Coloque o nome do cliente.'); return; }
+  guardarDadosNaReserva();
+  const logo=new URL('logo.png', location.href).href;
+  const w=window.open('', '_blank'); if(!w){ alert('O navegador bloqueou a janela de impressão. Permita pop-ups para este site.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Contrato - ${esc(document.getElementById('ct-nome').value)}</title>
+<style>@page{size:A4;margin:22mm 20mm}body{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.6;color:#111;margin:0}
+.ct-logo{display:block;width:90px;height:90px;border-radius:50%;margin:0 auto 16px}.ct-corpo{white-space:pre-wrap}.ct-tit{font-weight:700}
+.ct-centro{display:block;text-align:center;font-size:13.5pt}.ct-vazio{color:#000}</style></head>
+<body><img class="ct-logo" src="${logo}"><div class="ct-corpo">${preencherModelo(true,true)}</div>
+<script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script></body></html>`);
+  w.document.close();
+}
+function copiarContrato(){
+  const txt=preencherModelo(false);
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Texto do contrato copiado'),()=>{
+    const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Texto do contrato copiado'); });
+}
+function inserirCampo(nome){
+  const ed=document.getElementById('ct-modelo'), ini=ed.selectionStart??ed.value.length, fim=ed.selectionEnd??ini, txt='['+nome+']';
+  ed.value=ed.value.slice(0,ini)+txt+ed.value.slice(fim); ed.focus(); ed.selectionStart=ed.selectionEnd=ini+txt.length; ed.dataset.editando='1';
+}
+function salvarModeloContrato(){
+  const t=document.getElementById('ct-modelo').value;
+  if(!t.trim()){ alert('O modelo está vazio.'); return; }
+  db.cfg={...db.cfg, modeloContrato:t}; delete document.getElementById('ct-modelo').dataset.editando;
+  gravar(); renderContratos(); toast('Modelo do contrato salvo');
+}
+function restaurarModeloPadrao(){
+  if(!confirm('Voltar ao modelo de exemplo? O seu modelo salvo será substituído.')) return;
+  const c={...db.cfg}; delete c.modeloContrato; db.cfg=c; delete document.getElementById('ct-modelo').dataset.editando;
+  document.getElementById('ct-modelo').value=MODELO_PADRAO; gravar(); renderContratos();
+}
+async function textoDoDocx(buf){
+  const dv=new DataView(buf), dec=new TextDecoder();
+  let eocd=-1; for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if(eocd<0) throw new Error('arquivo inválido');
+  let p=dv.getUint32(eocd+16,true); const total=dv.getUint16(eocd+10,true);
+  for(let n=0;n<total;n++){
+    const metodo=dv.getUint16(p+10,true), tam=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    const nome=dec.decode(new Uint8Array(buf,p+46,nl));
+    if(nome==='word/document.xml'){
+      const ini=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true), dados=buf.slice(ini,ini+tam);
+      const xml = metodo===0 ? dec.decode(dados) : await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      const doc=new DOMParser().parseFromString(xml,'application/xml'), W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      return [...doc.getElementsByTagNameNS(W,'p')].map(par=>{
+        let t=''; par.querySelectorAll('*').forEach(el=>{ if(el.namespaceURI!==W) return;
+          if(el.localName==='t') t+=el.textContent; else if(el.localName==='tab') t+='\t'; else if(el.localName==='br') t+='\n'; });
+        return t; }).join('\n');
+    }
+    p+=46+nl+el+cl;
+  }
+  throw new Error('não achei o texto do documento');
+}
+async function carregarArquivoModelo(ev){
+  const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+  try{
+    const txt = /\.docx$/i.test(f.name) ? await textoDoDocx(await f.arrayBuffer()) : await f.text();
+    const ed=document.getElementById('ct-modelo'); ed.value=txt.replace(/\r\n/g,'\n'); ed.dataset.editando='1';
+    document.getElementById('ct-modelo-box').open=true;
+    alert('Arquivo carregado. Agora coloque os campos (ex.: [NOME DO CLIENTE]) onde cada informação deve entrar e clique em "Salvar modelo".');
+  }catch(e){ alert('Não consegui ler esse arquivo ('+e.message+'). Abra o contrato no Word, copie todo o texto e cole aqui.'); }
+}
 
 // ====== BACKUP / CONFIG ======
 function renderBackup(){
@@ -828,7 +1135,7 @@ function renderBackup(){
   document.getElementById('bk-info').textContent=`${db.reservas.length} reserva(s) e ${db.despesas.length} despesa(s) guardadas. `+
     (db.ultimoBackup?'Última cópia baixada em '+new Date(db.ultimoBackup).toLocaleString('pt-BR')+'.':'Nenhuma cópia baixada ainda.');
 }
-function salvarCfg(){ db.cfg={valor:document.getElementById('cfg-valor').value, hini:document.getElementById('cfg-ini').value, hfim:document.getElementById('cfg-fim').value}; gravar(); toast('Configuração salva'); }
+function salvarCfg(){ db.cfg={...db.cfg, valor:document.getElementById('cfg-valor').value, hini:document.getElementById('cfg-ini').value, hfim:document.getElementById('cfg-fim').value}; gravar(); toast('Configuração salva'); }
 function exportar(){
   db.ultimoBackup=new Date().toISOString(); gravar();
   const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
@@ -840,7 +1147,7 @@ function importar(ev){
   const rd=new FileReader();
   rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.reservas)) throw 0;
       if(!confirm(`Essa cópia tem ${d.reservas.length} reserva(s). Ela vai SUBSTITUIR os dados atuais. Continuar?`)) return;
-      db={reservas:d.reservas, despesas:d.despesas||[], cfg:d.cfg||db.cfg, ultimoBackup:d.ultimoBackup||null}; gravar(); renderTudo(); toast('Dados recuperados ✔');
+      db={reservas:d.reservas, despesas:d.despesas||[], cfg:d.cfg||db.cfg, ultimoBackup:d.ultimoBackup||null}; gravar(); renderTudo(); toast('Dados recuperados');
     }catch(e){ alert('Esse arquivo não é uma cópia válida do sistema.'); } ev.target.value=''; };
   rd.readAsText(f);
 }
