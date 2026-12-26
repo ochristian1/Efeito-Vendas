@@ -3843,9 +3843,99 @@ function renderDashboardPage(){
       <div style="font-size:20px;font-weight:800;color:${c.cor}">${c.val}</div>
       <div style="font-size:11px;color:var(--text3);margin-top:4px">${c.label}</div>
     </div>`).join('')}</div>
+    ${painelFaturamentoAnoHtml()}
     <div style="font-size:11px;color:var(--text3);margin-top:14px">Obs: "Leads" e "Propostas" separados não são rastreados neste sistema — os cards acima usam os agendamentos e clientes pagos reais da Agenda.</div>`;
 }
 
+// ============ DASHBOARD: FATURAMENTO DO ANO ============
+let anoDashboard=Number(todayStr().slice(0,4));
+function navegarAnoDashboard(dir){anoDashboard+=dir;renderDashboardPage();}
+// pessoa (nome) de uma chave de vendedor, juntando as contas da mesma pessoa
+function nomePessoaChave(k){if(!k)return'';if(k==='DONO')return'Christian';return nomeVendedora(k)||k;}
+// comissão de uma venda pelas regras do sistema: 8% quem fechou (Christian não recebe), 4% recompra, 2% quem agendou se outra pessoa fechou
+function comissaoDaVenda(p){
+  const f=p.fechamento||'',v=p.vendedora||'',val=p.valor||0;
+  if(!f)return 0;
+  const rec=f.startsWith('RECOMPRA_'),fk=rec?f.slice(9):f;
+  let c=fk==='DONO'?0:val*(rec?0.04:0.08);
+  const nf=nomePessoaChave(fk).trim().toLowerCase(),nv=v&&v!=='NENHUMA'?nomePessoaChave(v).trim().toLowerCase():'';
+  if(nv&&nv!==nf) c+=val*0.02;
+  return c;
+}
+function painelFaturamentoAnoHtml(){
+  const ano=String(anoDashboard);
+  const fmt=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmtK=v=>v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k':'R$ '+Math.round(v);
+  const vendas=pagos.filter(p=>p.data&&p.data.slice(0,4)===ano);
+  const total=vendas.reduce((s,p)=>s+(p.valor||0),0);
+  const comissoes=vendas.reduce((s,p)=>s+comissaoDaVenda(p),0);
+  const meses=MONTHS_PT.map((m,i)=>{
+    const chave=`${ano}-${String(i+1).padStart(2,'0')}`;
+    const vm=vendas.filter(p=>p.data.slice(0,7)===chave);
+    return{nome:m.slice(0,3),chave,fat:vm.reduce((s,p)=>s+(p.valor||0),0),qtd:vm.length,meta:metasPorMes[chave]||0};
+  });
+  const comVenda=meses.filter(m=>m.qtd>0);
+  const melhor=comVenda.slice().sort((a,b)=>b.fat-a.fat)[0];
+  const media=comVenda.length?total/comVenda.length:0;
+  const maxFat=Math.max(1,...meses.map(m=>Math.max(m.fat,m.meta)));
+  const mesHoje=todayStr().slice(0,7);
+  const kpis=[
+    {l:`Faturamento ${ano}`,v:fmt(total),c:'var(--green)'},
+    {l:'Vendas no ano',v:vendas.length,c:'var(--text)'},
+    {l:'Ticket médio',v:fmt(vendas.length?total/vendas.length:0),c:'var(--text)'},
+    {l:'Média por mês (meses com venda)',v:fmt(media),c:'var(--text)'},
+    {l:'Melhor mês',v:melhor?`${melhor.nome.charAt(0).toUpperCase()+melhor.nome.slice(1)} · ${fmtK(melhor.fat)}`:'—',c:'#fbbf24'},
+    {l:'Comissões do ano',v:fmt(comissoes),c:'#c084fc'},
+  ];
+  const barras=meses.map(m=>{
+    const h=Math.round(m.fat/maxFat*100),hMeta=m.meta?Math.round(m.meta/maxFat*100):0;
+    const atual=m.chave===mesHoje;
+    return`<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px" title="${m.nome}/${ano}: ${fmt(m.fat)} · ${m.qtd} venda${m.qtd!==1?'s':''}${m.meta?' · meta '+fmt(m.meta):''}">
+      <div style="font-size:10px;color:var(--text2);white-space:nowrap">${m.fat?fmtK(m.fat):''}</div>
+      <div style="position:relative;width:100%;height:160px;display:flex;align-items:flex-end;justify-content:center">
+        ${hMeta?`<div style="position:absolute;left:8%;right:8%;bottom:${hMeta}%;border-top:2px dashed #fbbf24;opacity:.8"></div>`:''}
+        <div style="width:70%;max-width:38px;height:${Math.max(m.fat?2:0,h)}%;background:${atual?'var(--green)':'#22c55e99'};border-radius:5px 5px 0 0"></div>
+      </div>
+      <div style="font-size:11px;color:${atual?'var(--green)':'var(--text3)'};font-weight:${atual?700:500}">${m.nome}</div>
+    </div>`;
+  }).join('');
+  // ranking por quem fechou, por plano e por origem
+  const agrupa=(chaveFn,rotuloFn)=>{const g={};vendas.forEach(p=>{const k=chaveFn(p);(g[k]=g[k]||{k,fat:0,qtd:0}).fat+=p.valor||0;g[k].qtd++;});return Object.values(g).sort((a,b)=>b.fat-a.fat).map(x=>({...x,rot:rotuloFn(x.k)}));};
+  const porPessoa=agrupa(p=>{const f=p.fechamento||'';const fk=f.startsWith('RECOMPRA_')?f.slice(9):f;return fk?nomePessoaChave(fk):'';},k=>k||'Sem "quem fechou"');
+  const EQUIV={E3:'GESTAO_CONTAS'}; // mesmo critério do card "Planos mais vendidos": E3 conta como Gestão de contas
+  const porPlano=agrupa(p=>{const k=planoKey(p.plano);return PLANOS[k]?(EQUIV[k]||k):'';},k=>k?PLANOS[k].short:'Plano não informado');
+  const LEADS_NOMES={AVISO_APP:'AVISO APP',PN:'PN',INDICACAO:'Indicação',EXPANSAO_CLIENTE:'Expansão de cliente',AULA_AO_VIVO:'Aula ao vivo',INSTAGRAM:'Instagram',TRAFEGO_PAGO:'Tráfego pago'};
+  const porOrigem=agrupa(p=>LEADS_NOMES[p.lead]?p.lead:'',k=>LEADS_NOMES[k]||'Sem origem');
+  const lista=(titulo,itens)=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">${titulo}</div>
+      ${itens.length?itens.slice(0,8).map(x=>{const pct=total>0?Math.round(x.fat/total*100):0;return`<div style="padding:5px 0;border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(x.rot)}</span><span style="color:var(--text2);white-space:nowrap">${x.qtd} · <b style="color:var(--text)">${fmt(x.fat)}</b> · ${pct}%</span></div>
+        <div style="height:4px;background:var(--bg3);border-radius:2px;margin-top:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green);border-radius:2px"></div></div>
+      </div>`;}).join(''):'<div style="font-size:12px;color:var(--text3)">Sem vendas no ano.</div>'}
+    </div>`;
+  return`<div style="margin-top:18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-size:15px;font-weight:800;color:var(--text)">📈 Faturamento do ano</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="navegarAnoDashboard(-1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8592;</button>
+        <span style="font-size:13px;font-weight:700;color:var(--text);min-width:44px;text-align:center">${ano}</span>
+        <button onclick="navegarAnoDashboard(1)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text2);cursor:pointer">&#8594;</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px">${kpis.map(k=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">
+      <div style="font-size:18px;font-weight:800;color:${k.c}">${k.v}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">${k.l}</div></div>`).join('')}</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+        <span style="font-size:13px;font-weight:700;color:var(--text)">Faturamento mês a mês</span>
+        <span style="font-size:11px;color:var(--text3)">▮ faturamento ${meses.some(m=>m.meta)?'· <span style="color:#fbbf24">┄ meta do mês</span>':''}</span>
+      </div>
+      <div style="display:flex;gap:4px;align-items:flex-end">${barras}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">
+      ${lista('Por quem fechou',porPessoa)}${lista('Por plano',porPlano)}${lista('Por origem do lead',porOrigem)}
+    </div>
+  </div>`;
+}
 // ============ COMISSÕES (página própria, admin only) ============
 let mesComissoes=mesSelecionado;
 function navegarMesComissoes(dir){

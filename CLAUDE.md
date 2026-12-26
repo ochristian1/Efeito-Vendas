@@ -24,6 +24,9 @@ Interface em português (pt-BR).
 - Meta por equipe (`meta`, em R$, para o período da disputa): o ADMIN edita pelo 🎯 no card ou pelo campo "Meta R$" em ⚙️ Montar equipes (`definirMetaEquipe`). Com meta, o card mostra % atingido e quanto falta, e a barra vira progresso da meta.
 - Só o `ADMIN` monta as equipes ("⚙️ Montar equipes": clicar no nome põe a pessoa na equipe e a tira das outras), renomeia, cria e exclui. A configuração é uma linha da tabela `notas` (id `equipes_config`, titulo `__equipes__`, texto JSON `{equipes:[{id,nome,cor,membros,meta}],inicio,fim,v}`; o formato antigo, só a lista, ainda é lido).
 
+## Dashboard (admin)
+- Além dos cards do mês, o Dashboard tem o painel "📈 Faturamento do ano" (`painelFaturamentoAnoHtml()`, ano em `anoDashboard` com setas): faturamento, vendas, ticket médio, média mensal, melhor mês, comissões do ano (`comissaoDaVenda()`, mesmas regras do sistema), gráfico de barras mês a mês com a meta do mês tracejada, e listas por quem fechou, por plano e por origem.
+
 ## Links de pagamento
 - Aba "Links de pagamento" (`tab-links`, `renderLinksPage()`): lista de nome + link. Todos os usuários veem, copiam, cadastram e editam; só o `ADMIN` exclui.
 - Cada link é uma linha da tabela `notas` com `titulo='__linkpag__'` e `texto` em JSON `{nome,url}` (id `linkpag_<timestamp>`). `loadAll()` separa essas linhas em `linksPagamento` e as tira do Bloco de notas.
